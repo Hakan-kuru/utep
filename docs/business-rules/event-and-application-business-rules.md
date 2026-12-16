@@ -171,7 +171,6 @@ Aşağıdaki özellikler mevcut MVP kapsamında değildir:
 * Bildirim sistemi
 * Kullanıcı engelleme / ban
 * Etkinlik puanlama
-* Kulüp / etkinlik takip sistemi
 * Gelişmiş keşif ve öneri sistemi
 * E-posta / SMS bildirimleri
 

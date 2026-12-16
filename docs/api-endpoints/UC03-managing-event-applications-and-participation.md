@@ -399,15 +399,11 @@ Yetkili kulüp yöneticisinin mevcut katılım durumunu düzeltmesini sağlar.
 
 ### Yönetici tarafından izin verilen geçişler
 
+* `NULL → ATTENDED` (QR okutulmamış ama etkinliğe katılmış öğrenci)
 * `ATTENDED → NOT_ATTENDED`
 * `NOT_ATTENDED → ATTENDED`
 
-Yönetici tarafından:
-
-* `NULL → ATTENDED`
-* `NULL → NOT_ATTENDED`
-
-geçişleri yapılamaz.
+`NULL → NOT_ATTENDED` yönetici tarafından yapılamaz; yalnızca sistem etkinlik bittiğinde uygular.
 
 `NULL` durumu sistem tarafından katılım sürecinin ilgili aşamalarında yönetilir.
 

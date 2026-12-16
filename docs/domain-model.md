@@ -21,6 +21,7 @@ The current domain model consists of the following entities:
 * `Event`
 * `Application`
 * `Attendance`
+* `Follow`
 
 ---
 
@@ -40,6 +41,11 @@ erDiagram
 
     USER ||--o{ CLUB_MEMBER : joins
     CLUB ||--o{ CLUB_MEMBER : has
+
+    USER ||--o{ FOLLOW : follows
+    CLUB ||--o{ FOLLOW : followed_by
+
+    USER ||--o{ CLUB : represents
 
     CLUB ||--o{ EVENT : organizes
     USER ||--o{ EVENT : creates
@@ -85,7 +91,9 @@ erDiagram
         bigint id PK
         string name
         string description
+        enum status
         bigint university_id FK
+        bigint representative_id FK
         datetime createdAt
     }
 
@@ -124,6 +132,13 @@ erDiagram
         bigint event_id FK
         enum status
         datetime appliedAt
+    }
+
+    FOLLOW {
+        bigint id PK
+        bigint user_id FK
+        bigint club_id FK
+        datetime createdAt
     }
 
     ATTENDANCE {
@@ -247,15 +262,26 @@ Club
 ├── id
 ├── name
 ├── description
+├── status
 ├── university
+├── representative
 └── createdAt
 ```
 
 A club belongs to a university.
 
-Club creation is restricted to users with the `ADMIN` system role.
+A club is created through an application submitted by a user, who is named as the club representative. A global `ADMIN` reviews the application.
 
-The creator of a club is not stored as a separate field.
+`status`:
+
+* `PENDING`
+* `APPROVED`
+* `REJECTED`
+* `SUSPENDED`
+
+Only `APPROVED` clubs are active on the platform. On approval, the representative receives the `PRESIDENT` role through a new `ClubMember` record.
+
+The representative is stored as `representative` for audit purposes.
 
 Relationship:
 
@@ -378,23 +404,6 @@ WHERE leftAt IS NULL
 ```
 
 This allows rejoining and role history while preventing multiple simultaneous active `ClubMember` records.
-```
-
-`role`:
-
-* `PRESIDENT`
-* `VICE_PRESIDENT`
-* `MANAGER`
-
-A user may belong to multiple clubs and may have different roles in different clubs.
-
-`leftAt = NULL` means that the membership is currently active.
-
-Historical memberships are preserved rather than deleted.
-
-Business/database rule:
-
-> A user cannot have more than one active membership record for the same club.
 
 ---
 
@@ -550,6 +559,35 @@ Attendance → Application → User
 `application_id` should be unique so that each application can have at most one attendance record.
 
 The exact duration after `endAt` during which attendance can still be recorded will be defined later.
+
+### Manual correction
+
+Authorized club managers (`PRESIDENT`, `VICE_PRESIDENT`, `MANAGER`) may correct attendance:
+
+```text
+NULL → ATTENDED           (QR was not scanned but the student attended)
+ATTENDED ↔ NOT_ATTENDED
+```
+
+`NULL → NOT_ATTENDED` is performed by the system when the event ends.
+
+---
+
+### 3.10 Follow
+
+Represents a student following a club.
+
+```text
+Follow
+├── id
+├── user
+├── club
+└── createdAt
+```
+
+Following a club does not mean official membership. No approval from the club is required.
+
+A user may follow a club only once (`UNIQUE (user_id, club_id)`).
 
 ---
 
