@@ -9,6 +9,7 @@
 * Etkinlik adı yayınlandıktan sonra değiştirilemez.
 * Açıklama, görsel, konum/link, başlangıç ve bitiş zamanı etkinlik başlamadan önce değiştirilebilir.
 * Etkinlik türü ve başvuru türü yayınlandıktan sonra değiştirilemez.
+* Kulübü askıya alınmış (`SUSPENDED`) bir etkinlik herkese gizlenir ve yeni başvuru alamaz (bkz. §19).
 
 ## 2. Başvuru Türleri
 
@@ -198,3 +199,25 @@ University + studentNumber
 ```
 
 birlikteliği üzerinden sağlanmalıdır.
+
+## 19. Görünürlük, Askıya Alma ve Denetim
+
+### Askıya alınmış kulüp
+
+* Kulübü `SUSPENDED` olan etkinlikler liste ve detay yanıtlarında yalnızca ADMIN ile kulübün aktif yöneticilerine görünür.
+* Bu etkinliklere yeni başvuru alınamaz.
+* Mevcut başvuru, katılım ve kapasite kayıtları silinmez.
+* Kulüp yeniden `APPROVED` olduğunda etkinlikler tekrar görünür olur.
+
+### Online bağlantı (`onlineLink`)
+
+* `ONLINE` etkinliğin bağlantısı yalnızca ACCEPTED başvurusu olan giriş yapmış öğrencilere ve kulübün aktif yöneticilerine döner.
+* Diğer tüm kullanıcılara (anonim dahil) alan `null` döner.
+
+### Başvuru dönemi bittikten sonra
+
+* `PENDING` kalan başvurular otomatik olarak reddedilmez; yönetici karar verir.
+
+### Silinen etkinlik
+
+* Fiziksel olarak silinen etkinliğin kaydı `AuditLog` tablosuna snapshot olarak yazılır. Bu kayıt etkinlik silindikten sonra da saklanır.
