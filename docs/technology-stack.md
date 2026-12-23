@@ -32,7 +32,29 @@ Backend tarafının ana programlama dili **TypeScript**, mobil tarafın ana prog
 * **Build sistemi:** Gradle (Kotlin DSL) ve Version Catalog (`gradle/libs.versions.toml`)
 * **Backend iletişimi:** REST API üzerinden HTTP/JSON
 
-Mobil uygulama Expo / React Native kullanmaz. Ek kütüphaneler (ağ katmanı, JSON serileştirme, dependency injection, navigasyon, local depolama vb.) ihtiyaç doğdukça, her biri için gerekçesiyle birlikte bu dokümana eklenecektir.
+Mobil uygulama Expo / React Native kullanmaz. Ek kütüphaneler ihtiyaç doğdukça, her biri için gerekçesiyle birlikte aşağıdaki tabloya eklenecektir.
+
+### Kütüphane Kararları
+
+| Alan | Kütüphane | Gerekçe |
+|---|---|---|
+| Navigasyon | Navigation Compose | Compose ile resmi navigasyon; tip güvenli route'lar |
+| Ağ | Retrofit + OkHttp | REST API istemcisi; token yenileme için OkHttp `Authenticator` |
+| JSON | kotlinx.serialization | Kotlin'e özel, reflection'sız serileştirme |
+| Asenkron | Kotlin Coroutines + `StateFlow` | ViewModel ve Repository katmanlarında durum yönetimi |
+| ViewModel | Lifecycle ViewModel Compose | Ekran durumunun yapılandırma değişikliklerinde (döndürme) korunması |
+| Ağ tipleri | `retrofit2-kotlinx-serialization-converter` | Retrofit ile kotlinx.serialization arasında JSON dönüşümü |
+| Ağ testi | `okhttp mockwebserver` | Token ekleme ve yenileme (`TokenAuthenticator`) davranışının sahte sunucuyla test edilmesi |
+| Dependency Injection | Hilt (`hilt-android` 2.57.2, KSP ile `hilt-compiler`) | Android'de resmi DI çözümü; ViewModel, Repository ve Retrofit enjeksiyonu. AGP 9 ile `android.newDsl=false` gerektirir (bkz. `gradle.properties`) |
+| Token saklama | Jetpack DataStore Preferences + Android Keystore (AES-256-GCM) | Oturum JSON olarak Keystore anahtarıyla şifrelenip DataStore'da tutulur; `EncryptedSharedPreferences` kullanılmaz |
+| QR okuma | CameraX + ML Kit Barcode Scanning | Etkinlik katılımında QR taraması (bkz. requirements bölüm 15) |
+| QR üretme | ZXing core | QR üretimi; üretim yöntemi ve geçerlilik süresi henüz kararlaştırılmadı |
+| Unit test | JUnit + MockK | Repository ve ViewModel testleri |
+| UI test | Compose UI Test | Ekran ve akış testleri |
+
+Mimari: Her feature (`features/auth`, `features/events` vb.) için ViewModel + Repository yapısı kullanılır. Feature listesi `docs/features/README.md` ile birebir aynıdır.
+
+Lokal geliştirmede Android emülatörü backend'e `localhost` yerine `10.0.2.2:3000` üzerinden erişir.
 
 Mobil uygulamanın TypeScript, Expo veya React Native bağımlılığı yoktur.
 

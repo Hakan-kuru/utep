@@ -31,8 +31,8 @@ Etkinlik domain'i: oluşturma, yayınlama, düzenleme, iptal, silme, listeleme, 
 
 ## Mobil
 
-- Uygulandı: liste (`EventListScreen`), detay (`EventDetailScreen`), yeni etkinlik oluşturma (`club-management` içinde).
-- Yok: düzenleme, iptal, silme ekranları.
+- Android (Kotlin) tarafında henüz yok. Hedef: öğrenci için liste ve detay; yönetici için oluşturma, düzenleme, iptal ve silme (`club-management` içinde).
+- Eski Expo ekranları (`EventListScreen`, `EventDetailScreen`) iptal edildi; yeniden yazılacak.
 
 ## Gereksinim referansları
 
@@ -41,10 +41,10 @@ Etkinlik domain'i: oluşturma, yayınlama, düzenleme, iptal, silme, listeleme, 
 ## Durum
 
 - Backend: tamam
-- Mobil: liste, detay, oluşturma tamam; düzenleme, iptal, silme yok
+- Mobil (Android): yok
 
 ## Açık noktalar
 
 - Etkinlik kategorisi ve detaylı filtreleme (§12, §22) henüz tanımlı değil; mevcut filtreler yalnızca kulüp, tarih (`upcoming`) ve durum.
 - Etkinlik tarihi değişince mevcut başvurular korunuyor (karar). Öğrenciye bildirim MVP dışı.
-- Tarih girişi mobilde metin olarak alınıyor; tarih seçici yok.
+- Android tarafında tarih girişi (metin mi tarih seçici mi) henüz belirlenmedi.

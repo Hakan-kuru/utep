@@ -11,7 +11,9 @@ Mobil uygulamanın kulüp yöneticisi alanı. Backend'de bu adında bir modül y
 - Etkinlik yönetimi: başvuruları kabul, bekleme, red; yoklamayı düzeltme; dönen QR kodu göstermek.
 - Planlanan: etkinlik düzenleme ve iptal; kulüp bilgisi düzenleme; başkanlık devri talebi; üye ekleme ve çıkarma.
 
-## Ekranlar
+## Planlanan ekranlar
+
+Eski Expo uygulamasındaki ekranlar iptal edildi. Aşağıdaki liste Android'de yeniden yazılacak ekranların hedefidir; rotalar Compose navigasyonuna göre yeniden tanımlanacak.
 
 | Ekran | Rota | Kullandığı API |
 |---|---|---|
@@ -22,10 +24,9 @@ Mobil uygulamanın kulüp yöneticisi alanı. Backend'de bu adında bir modül y
 
 Etkinlik listesinin üst çubuğundaki "Yönetim" bağlantısından ulaşılır.
 
-## Mobil dosya yapısı
+## Mobil yapı (Android)
 
-- `api.ts`: `managedClubs`, `createEvent`. Diğer çağrılar ilgili feature API'lerinden gelir (`events`, `applications`, `attendance`).
-- `types.ts`: `ManagedClub`.
+Henüz yok. Hedef: `features/club-management/` altında `ui/` ve `data/`. Bu feature kendi API çağrılarını tutmaz; `clubs`, `events`, `applications` ve `attendance` feature'larının repository'lerini kullanır.
 
 ## Gereksinim referansları
 
@@ -33,8 +34,8 @@ Etkinlik listesinin üst çubuğundaki "Yönetim" bağlantısından ulaşılır.
 
 ## Durum
 
-- Mobil: liste, etkinlik oluşturma, başvuru ve yoklama yönetimi, QR tamam
-- Eksik: etkinlik düzenleme ve iptal, kulüp bilgisi, devir talebi, üye yönetimi
+- Mobil (Android): yok
+- Kapsam: yönetilen kulüpler, etkinlik oluşturma, başvuru ve yoklama yönetimi, QR, etkinlik düzenleme ve iptal, kulüp bilgisi, devir talebi, üye yönetimi
 
 ## Açık noktalar
 

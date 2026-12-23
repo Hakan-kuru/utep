@@ -20,7 +20,7 @@ Parola hash'i hiçbir yanıtta dönmez.
 
 ## Mobil
 
-- `usersApi.me()` oturum yenilenirken ve girişte kullanılır (`AuthProvider`).
+- Android (Kotlin) tarafında `GET /users/me` henüz çağrılmıyor. Giriş ve kayıt yanıtındaki `user` alanı kullanılıyor (`SessionStore`).
 - Profil ekranı yok (aşağıdaki açık nokta).
 
 ## Gereksinim referansları
@@ -30,7 +30,7 @@ Parola hash'i hiçbir yanıtta dönmez.
 ## Durum
 
 - Backend: tamam (tek uç)
-- Mobil: kısmen (veri kullanılıyor, profil ekranı yok)
+- Mobil (Android): kısmen (giriş yanıtındaki kullanıcı verisi kullanılıyor, profil ekranı yok)
 
 ## Açık noktalar
 

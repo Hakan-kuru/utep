@@ -16,6 +16,22 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Admin | `admin` | `feature/admin` | [admin.md](admin.md) |
 | Club Management | — (backend'de ayrı modül yok) | `feature/club-management` | [club-management.md](club-management.md) |
 
+### Durum özeti (Android)
+
+| Feature | Backend | Android |
+|---|---|---|
+| Auth | tamam | giriş, kayıt, oturum kalıcılığı, token yenileme, çıkış tamam |
+| Universities | tamam | tamam (yalnızca okuma, kayıt ve girişte seçici) |
+| Users | tamam | kısmen (profil ekranı yok) |
+| Events | tamam | yok |
+| Clubs | tamam | yok |
+| Applications | tamam | yok |
+| Attendance | tamam | yok |
+| Admin | tamam | yok |
+| Club Management | — | yok |
+
+Eski Expo uygulamasındaki ekranlar iptal edildi; Android durumu yukarıdaki tabloyla eşleşmeyen eski bir ifade görürsen tabloya güven.
+
 Durumlar dosyaların sonundaki "Durum" bölümünde yazılıdır. Gereksinim referansları `requirements.md` bölüm numaralarıdır.
 
 Mimari kararlar: [backend/backend-architecture.md](../backend/backend-architecture.md).

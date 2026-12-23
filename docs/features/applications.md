@@ -36,8 +36,8 @@ Kapasite kontrolü etkinlik satırının kilitlenmesiyle (`SELECT ... FOR UPDATE
 
 ## Mobil
 
-- Uygulandı: başvur ve geri çek (`EventDetailScreen`), yönetici kabul/bekleme/red (`ManageEventScreen`).
-- Yok: "başvurularım" listesi.
+- Android (Kotlin) tarafında henüz yok. Hedef: etkinlik detayında başvur ve geri çek; "başvurularım" listesi; yönetici kabul, bekleme ve red (`club-management` içinde).
+- Eski Expo ekranları (`EventDetailScreen`, `ManageEventScreen`) iptal edildi; yeniden yazılacak.
 
 ## Gereksinim referansları
 
@@ -46,7 +46,7 @@ Kapasite kontrolü etkinlik satırının kilitlenmesiyle (`SELECT ... FOR UPDATE
 ## Durum
 
 - Backend: tamam
-- Mobil: başvur, geri çek, yönetici kararları tamam; başvuru geçmişi listesi yok
+- Mobil (Android): yok
 
 ## Açık noktalar
 

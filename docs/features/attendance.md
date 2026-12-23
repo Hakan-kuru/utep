@@ -32,8 +32,8 @@ Katılım kaydı: etkinlik başladığında oluşan yoklama kayıtları, QR ile 
 
 ## Mobil
 
-- Uygulandı: QR gösterimi ve yoklama düzeltme (`ManageEventScreen`), QR tarama (`ScanScreen`).
-- Yok: öğrencinin yoklama geçmişi ekranı.
+- Android (Kotlin) tarafında henüz yok. Hedef: öğrenci için QR tarama ve yoklama geçmişi; yönetici için dönen QR gösterimi ve yoklama düzeltme (`club-management` içinde).
+- Eski Expo ekranları (`ManageEventScreen`, `ScanScreen`) iptal edildi; yeniden yazılacak.
 
 ## Gereksinim referansları
 
@@ -42,7 +42,7 @@ Katılım kaydı: etkinlik başladığında oluşan yoklama kayıtları, QR ile 
 ## Durum
 
 - Backend: tamam (geçmiş dahil)
-- Mobil: QR ve düzeltme tamam; geçmiş ekranı yok
+- Mobil (Android): yok
 
 ## Açık noktalar
 

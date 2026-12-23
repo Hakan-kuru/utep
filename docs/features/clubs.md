@@ -48,7 +48,9 @@ Admin uçları (onay, askı, devir onayı) `admin` feature'ında.
 
 ## Mobil
 
-Henüz yok. Hedef: `features/clubs` (keşif, detay, takip, başvuru, ayrılma). Yönetici tarafındaki kulüp listesi ve kulüp bilgisi ekranları `club-management` içinde.
+Android (Kotlin) tarafında henüz yok. Hedef: `features/clubs` (keşif, detay, takip, başvuru, ayrılma). Yönetici tarafındaki kulüp ekranları `club-management` içinde.
+
+> Eski Expo uygulamasındaki kulüp ekranları iptal edildi; yeni uygulama bunlara bağlı değil.
 
 ## Gereksinim referansları
 

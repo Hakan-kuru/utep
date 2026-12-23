@@ -23,7 +23,7 @@ Kurallar: öğrenci numarası üniversite içinde benzersizdir (`University + st
 
 ## Mobil
 
-- `universitiesApi.list()` ve `universitiesApi.getTree()`; giriş ve kayıt ekranlarındaki seçiciler.
+- Android: `features/universities/data` (`UniversityApi`, `UniversityRepository`). `list()` giriş ve kayıt ekranlarında üniversite seçiciyi, `tree()` kayıt ekranında fakülte ve bölüm seçicileri besler.
 
 ## Gereksinim referansları
 
@@ -32,7 +32,7 @@ Kurallar: öğrenci numarası üniversite içinde benzersizdir (`University + st
 ## Durum
 
 - Backend: tamam
-- Mobil: tamam (yalnızca okuma)
+- Mobil (Android): tamam (yalnızca okuma)
 
 ## Açık noktalar
 
