@@ -5,7 +5,7 @@
 UTEP, mobil istemci ve REST API tabanlı backend mimarisinden oluşur.
 
 ```text
-React Native / Expo
+Kotlin / Jetpack Compose (Android)
         │
         │ HTTP / JSON
         ▼
@@ -18,21 +18,23 @@ NestJS / Node.js
 PostgreSQL
 ```
 
-Mobil ve backend tarafında ortak ana programlama dili **TypeScript** olacaktır.
+Backend tarafının ana programlama dili **TypeScript**, mobil tarafın ana programlama dili ise **Kotlin** olacaktır. İki taraf yalnızca REST API üzerinden haberleşir.
 
 ---
 
 ## 2. Mobil Uygulama
 
-* **Framework:** React Native
-* **Platform / Tooling:** Expo
-* **Programlama dili:** TypeScript
+* **Platform:** Android (native)
+* **Programlama dili:** Kotlin
+* **UI:** Jetpack Compose (Material 3)
 * **Minimum Android sürümü:** Android 8.0 / API 26
+* **Target Android sürümü:** API 36
+* **Build sistemi:** Gradle (Kotlin DSL) ve Version Catalog (`gradle/libs.versions.toml`)
 * **Backend iletişimi:** REST API üzerinden HTTP/JSON
 
-Mobil uygulamada daha önce kullanılan TypeScript odaklı geliştirme yaklaşımı mümkün olduğunca korunacaktır.
+Mobil uygulama Expo / React Native kullanmaz. Ek kütüphaneler (ağ katmanı, JSON serileştirme, dependency injection, navigasyon, local depolama vb.) ihtiyaç doğdukça, her biri için gerekçesiyle birlikte bu dokümana eklenecektir.
 
-Mobil taraftaki framework ve kütüphaneler backend teknolojilerinden bağımsız olarak değerlendirilecektir.
+Mobil uygulamanın TypeScript, Expo veya React Native bağımlılığı yoktur.
 
 ---
 
@@ -138,7 +140,7 @@ Test yaklaşımında özellikle iş kuralları ve kritik akışlar önemlidir:
 Temel yapı:
 
 ```text
-Expo / React Native
+Android (Kotlin / Jetpack Compose)
         │
         ▼
 Local NestJS API
@@ -165,7 +167,7 @@ Backend tarafında TypeScript'in strict type checking özellikleri kullanılacak
 
 ayarlarının kullanılması hedeflenmektedir.
 
-Ancak mobil projenin TypeScript ayarları backend'e birebir kopyalanmayacak; backend'in ihtiyaçlarına göre düzenlenecektir.
+Mobil taraf Kotlin kullandığı için TypeScript ayarları mobil projeyi kapsamaz; Kotlin derleyici ve lint ayarları Android projesinin kendi Gradle yapılandırmasında tutulur.
 
 ---
 
