@@ -405,11 +405,9 @@ Başarılı işlem sonucunda güncel `Event` bilgisi döndürülebilir.
 
 ---
 
-# 3.5. Etkinliği Tamamlanmış Duruma Geçirme
+# 3.5. Etkinlik Tamamlanması (Otomatik)
 
-### `POST /events/{eventId}/complete`
-
-Bu endpoint, etkinliğin `COMPLETED` durumuna geçirilmesini sağlar.
+Etkinliği tamamlamak için kullanıcı tarafından çağrılan bir endpoint **yoktur**. `COMPLETED` geçişi sistem tarafından, dakikada bir çalışan bir zamanlayıcı ile otomatik yapılır.
 
 Geçerli durum geçişi:
 
@@ -419,35 +417,18 @@ PUBLISHED → COMPLETED
 
 ### Koşul
 
-Etkinliğin bitiş zamanı gelmiş olmalıdır:
-
 ```text
 now >= endAt
 ```
 
-Etkinlik henüz bitmemişse `COMPLETED` durumuna geçirilemez.
+### Sistem ne yapar
 
-### Önemli tasarım notu
+Bitiş zamanı geçmiş bir etkinlik için zamanlayıcı şunları yapar:
 
-Güncel UC-02'de `COMPLETED` durumuna geçişin tam olarak hangi mekanizma ile yapılacağı henüz kesinleştirilmemiştir.
+1. Etkinliğin durumunu `COMPLETED` yapar.
+2. Durumu hâlâ `NULL` olan katılım kayıtlarını `NOT_ATTENDED` yapar.
 
-Bu nedenle bu endpoint şu aşamada **kesinleşmiş otomatik tamamlanma mekanizması olarak değerlendirilmemelidir**.
-
-Teknik tasarım aşamasında şu seçeneklerden biri belirlenebilir:
-
-```text
-Zaman tabanlı otomatik geçiş
-```
-
-veya:
-
-```text
-Yetkili yönetici tarafından tetiklenen geçiş
-```
-
-veya uygun görülen başka bir sistem mekanizması.
-
-Dolayısıyla endpoint sözleşmesi, bu karar kesinleştiğinde son haline getirilmelidir.
+Her iki işlem tek bir veritabanı transaction'ı içinde yapılır.
 
 ### Tamamlanmış etkinlik
 
@@ -457,7 +438,7 @@ Dolayısıyla endpoint sözleşmesi, bu karar kesinleştiğinde son haline getir
 * başvuru durumlarını değiştiremez,
 * başvuru geri çekme işlemine izin vermez.
 
-Attendance işlemleri ayrı model ve endpoint kuralları kapsamında yürütülür.
+Katılım kayıtları etkinlik tamamlandıktan sonra da yönetici tarafından düzeltilebilir (bkz. UC-03 §11).
 
 ---
 
@@ -515,7 +496,7 @@ Bu durumda etkinlik iptal edilebilir.
 
 Fiziksel silme işlemi `Event` kaydını veritabanından kaldırır.
 
-Bu işlem `CANCELLED` status'u oluşturmaz.
+Bu işlem `CANCELLED` status'u oluşturmaz. Silinmeden önce etkinliğin bir kopyası `AuditLog` tablosuna yazılır (bkz. §16.3).
 
 Dolayısıyla:
 
@@ -867,7 +848,6 @@ Yetki kontrolü endpoint path'inde verilen `clubId` veya `eventId` ile kullanıc
 | Etkinlik detayını görüntüle | `GET /events/{eventId}`           | Giriş yapmış kullanıcı                    |
 | Etkinliği düzenle           | `PATCH /events/{eventId}`         | İlgili kulübün aktif yöneticisi           |
 | Etkinliği iptal et          | `POST /events/{eventId}/cancel`   | İlgili kulübün aktif yöneticisi           |
-| Etkinliği tamamla           | `POST /events/{eventId}/complete` | Tamamlama mekanizmasına göre belirlenecek |
 | Etkinliği sil               | `DELETE /events/{eventId}`        | İlgili kulübün aktif yöneticisi           |
 
 `GET /events/{eventId}` UC-01 ile ortak endpoint olarak kullanılabilir.
@@ -924,26 +904,33 @@ işlemlerini kapsar.
 
 ---
 
-# 14. Açık API Kararları
+# 14. Kararlar
 
-Aşağıdaki konular endpointlerin ayrıntılı contract aşamasında kesinleştirilecektir:
+## 14.1. Karara bağlanan konular
+
+| # | Konu | Karar |
+|---|---|---|
+| 9 | Kapasite artınca bekleme listesinin işlenmesi | Tek bir veritabanı transaction'ı içinde yapılır; etkinlik satırı kilitlenerek aynı anda gelen işlemlerin kapasiteyi aşması engellenir |
+| 10 | `POST /events/{eventId}/complete` gerekli mi? | Hayır. Endpoint kaldırıldı; tamamlama otomatiktir |
+| 11 | `COMPLETED` geçişi otomatik mi, manuel mi? | Otomatik. `endAt` geçtikten sonra dakikada bir çalışan zamanlayıcı uygular (§3.5) |
+| 12 | Tarih değişince mevcut başvurulara etkisi | Başvurular korunur, özel bir işlem yapılmaz. Öğrenciye bildirim MVP dışıdır |
+| 13 | `applicationType` başvuru başladıktan sonra değişirse | Değiştirilemez. Başvuru başlamadan önce değiştirilebilir (§5) |
+| 14 | Online bağlantının kime ve ne zaman gösterileceği | Yalnızca ACCEPTED başvurusu olan öğrenciler ve kulüp yöneticileri görür (§16.2) |
+| 15 | İptal sonrası bildirim | Bildirim MVP dışıdır; endpoint davranışını etkilemez |
+| 16 | Fiziksel silinen etkinliğin kaydı | `AuditLog` tablosuna kopyası yazılır (§3.6) |
+
+## 14.2. Kalan contract detayları
+
+Aşağıdaki konular, endpointlerin ayrıntılı contract dokümanında kesinleştirilecektir:
 
 1. Request body alanlarının tam JSON yapısı.
 2. Response DTO yapısı.
-3. Pagination ve filtreleme kuralları.
-4. HTTP status kodları.
+3. Pagination ve filtreleme kuralları (uygulamada `limit` / `offset` ve `status`, `clubId`, `upcoming` filtreleri var).
+4. HTTP status kodlarının tam listesi.
 5. Validation error formatı.
-6. Event bulunamadığında dönecek hata.
-7. Yetkisiz kulüp yöneticisinin alacağı hata.
-8. `PATCH` içinde değiştirilemez alan gönderildiğinde hata davranışı.
-9. Kapasite artırıldığında otomatik `WAITLISTED → ACCEPTED` işleminin transaction sınırı.
-10. `POST /events/{eventId}/complete` endpointinin gerçekten gerekli olup olmadığı.
-11. `COMPLETED` durumuna geçişin otomatik mi, manuel mi olacağı.
-12. Event tarihi değiştirildiğinde mevcut Application kayıtlarına etkiler.
-13. `applicationType` başvuru başlamadan değiştirildiğinde mevcut kayıtların nasıl ele alınacağı.
-14. Online etkinlik bağlantısının kimlere ve ne zaman gösterileceği.
-15. İptal sonrası öğrencilere gönderilecek bildirimlerin endpoint davranışı.
-16. Fiziksel olarak silinen Event için audit/log tutulup tutulmayacağı.
+6. Event bulunamadığında dönecek hata (404).
+7. Yetkisiz kulüp yöneticisinin alacağı hata (403).
+8. `PATCH` içinde değiştirilemez alan gönderildiğinde hata (400).
 
 ---
 
@@ -959,7 +946,36 @@ Bu endpoint dokümanı aşağıdaki konuları ayrıntılı olarak tanımlamaz:
 * Kulüp üyeliği ve takip
 * Global admin işlemleri
 * Ban/engelleme sistemi
-* Detaylı audit/history sistemi
+* Kapsamlı audit/history sistemi (yalnızca silinen etkinliğin kaydı tutulur, bkz. §16.3)
 * Ayrıntılı response/error contractları
 
 Ban/engelleme sistemi MVP kapsamında değildir ve `BAN` bir Application status olarak modellenmez.
+
+---
+
+# 16. Görünürlük, Kulüp Durumu ve Denetim
+
+## 16.1. Askıya alınmış kulüp
+
+Kulübü `SUSPENDED` durumunda olan etkinlikler:
+
+* `GET /events` listesinde görünmez (yalnızca ADMIN görür),
+* `GET /events/{eventId}` yanıtında 404 döner; ancak ADMIN ve kulübün aktif yöneticileri görmeye devam eder,
+* için yeni başvuru alınmaz (409),
+* mevcut `Application` ve `Attendance` kayıtları silinmez.
+
+Kulüp tekrar onaylandığında (`SUSPENDED → APPROVED`) etkinlikler yeniden görünür olur.
+
+## 16.2. Online bağlantı (`onlineLink`)
+
+`onlineLink` alanı yalnızca şu kullanıcılara döner:
+
+* ilgili etkinlikte `ACCEPTED` başvurusu olan giriş yapmış öğrenciler,
+* etkinliğin kulübünün aktif yöneticileri (PRESIDENT, VICE_PRESIDENT, MANAGER).
+
+Diğer herkes için (anonim ziyaretçi ve başvurusu olmayan giriş yapmış kullanıcılar dahil) alan `null` döner. Bu kural hem liste hem detay yanıtında uygulanır.
+
+## 16.3. Silinen etkinlik denetim kaydı
+
+Fiziksel olarak silinen her etkinlik için `AuditLog` tablosuna bir kayıt yazılır: işlemi yapan kullanıcı, işlem türü (`EVENT_DELETED`), etkinlik kimliği ve silinmeden önceki etkinlik verisinin kopyası. Bu kayıt etkinlik silindikten sonra da saklanır.
+

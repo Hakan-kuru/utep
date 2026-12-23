@@ -281,6 +281,8 @@ A club is created through an application submitted by a user, who is named as th
 
 Only `APPROVED` clubs are active on the platform. On approval, the representative receives the `PRESIDENT` role through a new `ClubMember` record.
 
+When a club is `SUSPENDED`, its events are hidden from everyone except admins and the club's managers, and they stop accepting new applications. Existing records are kept (see Business rules §19).
+
 The representative is stored as `representative` for audit purposes.
 
 Relationship:
@@ -591,6 +593,23 @@ A user may follow a club only once (`UNIQUE (user_id, club_id)`).
 
 ---
 
+### 3.11 AuditLog
+
+Append-only record of significant actions. It is kept even after the entity it refers to is deleted.
+
+```text
+AuditLog
+├── id
+├── actorId        (nullable)
+├── action         (e.g. EVENT_DELETED)
+├── entityType     (e.g. Event)
+├── entityId
+├── payload        (JSON snapshot of the entity at the time of the action)
+└── createdAt
+```
+
+---
+
 ## 4. Important Domain Decisions
 
 ### User and university identity
@@ -662,6 +681,18 @@ WHERE leftAt IS NULL
 
 This allows multiple historical records while ensuring that only one active membership/role record exists for a given user and club.
 
+
+### Event completion
+
+An event becomes `COMPLETED` automatically once `endAt` has passed. A scheduler runs every minute; there is no manual complete endpoint.
+
+### Online link visibility
+
+`onlineLink` is returned only to accepted students and to the club's managers. Everyone else receives `null`.
+
+### Deleted events
+
+A physically deleted event is snapshotted into `AuditLog` before the row is removed.
 
 ### Notifications
 

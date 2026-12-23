@@ -106,6 +106,10 @@ Aynı şekilde etkinlik henüz başlamamışsa `Attendance` kaydının bulunmama
 
 ---
 
+> **Online bağlantı:** `ONLINE` etkinliğin `onlineLink` bilgisi yalnızca `ACCEPTED` başvurusu olan giriş yapmış öğrencilere ve ilgili kulübün yöneticilerine döner. Diğer kullanıcılara `null` döner (UC-02 §16.2).
+
+---
+
 ## 3. Etkinliğe Başvurma
 
 ### `POST /events/{eventId}/applications`
@@ -404,50 +408,50 @@ Katılım bilgisi ayrı `Attendance` kaydından belirlenir.
 
 ### `POST /attendance/scan`
 
-Öğrencinin etkinlik sırasında etkinliğe ait QR kodunu kendi telefonundaki QR okuyucu ile okutmasını sağlar.
+Öğrencinin etkinlik sırasında, kulüp yöneticisinin ekranında gösterilen QR kodunu okutmasını sağlar.
 
-QR kodunun kendisinin request içerisinde nasıl taşınacağı ve doğrulama mekanizması henüz kesinleştirilmemiştir.
+Request body:
 
-Temel işlem şu şekildedir:
+```json
+{ "token": "<QR içeriği>" }
+```
+
+Başarılı yanıt: `{ "id": "...", "status": "ATTENDED", "alreadyRecorded": false }`. Öğrenci aynı etkinlikte tekrar okutursa `alreadyRecorded: true` döner; bu bir hata değildir.
+
+Temel işlem:
 
 ```text
+Yönetici ekranında QR gösterilir
+        ↓
 Öğrenci QR kodunu okutur
         ↓
 POST /attendance/scan
         ↓
 Backend giriş yapan öğrenciyi belirler
         ↓
-QR/event doğrulanır
+QR içeriği doğrulanır (imza, pencere, etkinlik)
         ↓
-Öğrencinin Attendance kaydı bulunur
+Öğrencinin ACCEPTED başvurusu kontrol edilir
         ↓
-Attendance.status = ATTENDED
+Attendance.status = NULL → ATTENDED
 ```
 
-Öğrencinin kimliği request içerisinde manuel olarak gönderilmez.
+Öğrencinin kimliği request içinde gönderilmez; backend kimliği doğrulanmış kullanıcıdan alır. QR okutulduğunda yeni bir katılım kaydı oluşturulmaz, mevcut kayıt güncellenir.
 
-Backend kimliği doğrulanmış kullanıcı üzerinden öğrenciyi belirler.
+### QR kodunun kuralları
 
-Attendance kayıtları etkinlik başladığında sistem tarafından oluşturulduğu için QR endpointinin temel görevi yeni bir katılım kaydı oluşturmak yerine mevcut kaydı:
+* **İçerik:** `{eventId}.{pencere}.{imza}`. İmza, sunucudaki gizli anahtarla HMAC-SHA256 kullanılarak üretilir; istemci sahte kod üretemez.
+* **Yenilenme:** Kod her 30 saniyede bir yenilenir.
+* **Geçerlilik:** Mevcut pencere ve bir önceki pencere. Bir kod en fazla yaklaşık 60 saniye geçerlidir.
+* **Kim üretir:** Etkinliğin kulübünün aktif yöneticileri, `GET /events/{eventId}/attendance-qr` ile.
+* **Ne zaman:** Etkinlik `PUBLISHED` durumundayken ve `startAt ≤ şimdi ≤ endAt` aralığında.
+* **Kim okutabilir:** Etkinlik için `ACCEPTED` başvurusu olan öğrenciler. Diğer kullanıcılar `403` alır.
+* **Fiziksel ve online:** İki etkinlik türünde de aynı mekanizma kullanılır.
+* **İptal edilen etkinlik:** QR ile katılım yapılamaz (`409`).
 
-```text
-NULL → ATTENDED
-```
+### Bilinen risk
 
-olarak güncellemektir.
-
-QR'ın:
-
-* İçeriğinin nasıl oluşturulacağı
-* Geçerlilik süresi
-* Tek kullanımlık olup olmayacağı
-* Yeniden oynatma/replay kontrolü
-* Etkinliğe özel doğrulama yöntemi
-* Fiziksel ve çevrim içi etkinliklerde nasıl kullanılacağı
-
-daha sonraki aşamalarda belirlenecektir.
-
-> Özellikle **ONLINE etkinliklerde QR ile katılımın nasıl uygulanacağı** henüz kesinleşmiş bir domain kararı değildir.
+Ekrandaki kodun bir kopyası (ekran görüntüsü), kodun geçerli olduğu kısa süre içinde başka bir öğrenci tarafından okutulabilir. Bu risk 30 saniyelik pencere seçiminin bilinçli kabulüdür. Konum doğrulaması gibi ek önlemler ileride değerlendirilebilir.
 
 ---
 
@@ -514,6 +518,16 @@ olarak güncellenebilir.
 Bu işlem de kullanıcı tarafından çağrılan bir endpoint değildir.
 
 Bu otomatik işlemin tam olarak hangi anda çalıştırılacağı ve `event.start` / `event.end` ile nasıl ilişkilendirileceği daha sonraki teknik tasarım aşamasında kesinleştirilecektir.
+
+---
+
+### Etkinlik bittikten sonra
+
+Bitiş zamanı (`endAt`) geçen etkinlikte, durumu hâlâ `NULL` olan katılım kayıtları sistem tarafından `NOT_ATTENDED` yapılır. Bu işlem etkinliğin `COMPLETED` olmasıyla aynı transaction içinde gerçekleşir (bkz. UC-02 §3.5).
+
+Zamanlayıcı dakikada bir çalışır; geçiş `endAt` ile en fazla bir dakika arasında gerçekleşir.
+
+Etkinlik başladığında (`startAt`) `ACCEPTED` başvurular için `NULL` katılım kayıtları da aynı zamanlayıcı ile oluşturulur. Başvuru ile katılım kaydı ayrı durumlardır; `ACCEPTED` olmak katılım anlamına gelmez.
 
 ---
 
@@ -714,21 +728,22 @@ Bu nedenle Application yaşam döngüsü ile Attendance yaşam döngüsü birbir
 
 ---
 
-## 13. UC01 ile İlgili Açık API Kararları
+## 13. Karara Bağlanan Konular
 
-Aşağıdaki konular endpointlerin temel amacını değiştirmediği için bu aşamada açık bırakılmıştır:
+| Konu | Karar |
+|---|---|
+| Etkinlik sonunda `NULL → NOT_ATTENDED` ne zaman? | `endAt` geçtikten sonraki ilk zamanlayıcı turunda (§8.2) |
+| Süre sonunda kalan `PENDING` başvurular | Otomatik işlem yoktur; yönetici karar verir (UC-03) |
+| `POST /attendance/scan` body ve QR formatı | `{ "token": "..." }`; içerik ve kurallar §7'de |
+| QR geçerlilik süresi ve güvenlik | 30 saniyelik pencere, HMAC imzası, mevcut ve önceki pencere (§7) |
+| ONLINE etkinliklerde QR | Kullanılır; aynı mekanizma |
+| Online bağlantının görünürlüğü | Yalnızca ACCEPTED öğrenciler ve kulüp yöneticileri (UC-02 §16.2) |
+| Reddetme sebebinin response modeli | `rejectionReason` alanı; öğrenci `GET /events/{eventId}/application` ile okur. Metin isteğe bağlı, en fazla 500 karakter |
 
-* `GET /events` için kesin filtre parametreleri
-* Listeleme ve detay response'larında `Application` / `Attendance` bilgilerinin tam olarak hangi formatta gösterileceği
-* Pagination yapısı
-* Başvuru oluşturma/withdraw işlemlerinin kesin HTTP status code'ları
-* Hata response formatı
-* `POST /attendance/scan` request body ve QR veri formatı
-* QR kodunun geçerlilik süresi ve güvenlik mekanizması
-* ONLINE etkinliklerde QR katılımının uygulanıp uygulanmayacağı
-* Etkinlik sonunda `NULL → NOT_ATTENDED` işleminin tam olarak ne zaman çalıştırılacağı
-* Başvuru sonrasında kalan `PENDING` kayıtlarının deadline sonrası otomatik mi yoksa manuel mi sonuçlandırılacağı
-* `REJECTED` durumunda gösterilecek rejection reason'ın response modeli
-* Öğrencinin başvuru geçmişinin API'de ne kadar ayrıntılı gösterileceği
+## 13.1. Kalan konular
 
-Bu kararlar netleştiğinde endpointlerin path yapısının değiştirilmesi gerekmeyebilir; çoğunlukla request/response contract ve iş kuralı detayları üzerinde etkili olacaktır.
+* `GET /events` için kesin filtre ve pagination sözleşmesi (uygulamada `status`, `clubId`, `upcoming`, `limit`, `offset`).
+* Listeleme ve detay response'larında `Application` / `Attendance` bilgisinin tam formatı.
+* Başvuru ve geri çekme işlemlerinin kesin HTTP status kodları.
+* Hata response formatının sözleşmesi.
+* Öğrencinin başvuru geçmişinin ayrıntı düzeyi.
