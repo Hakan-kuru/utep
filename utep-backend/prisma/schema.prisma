@@ -1,0 +1,287 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String     @id @default(uuid())
+  universityId  String
+  departmentId  String
+  email         String     @unique
+  firstName     String
+  lastName      String
+  studentNumber String?
+  passwordHash  String
+  systemRole    SystemRole @default(USER)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  university      University    @relation(fields: [universityId], references: [id])
+  department      Department    @relation(fields: [departmentId], references: [id])
+  clubMemberships  ClubMember[]
+  applications     Application[]
+  createdEvents    Event[]
+  representedClubs Club[]     @relation("ClubRepresentative")
+  follows          Follow[]
+  refreshTokens    RefreshToken[]
+  presidencyRequests   PresidencyTransfer[] @relation("PresidencyRequester")
+  presidencyCandidacies PresidencyTransfer[] @relation("PresidencyCandidate")
+  presidencyDecisions  PresidencyTransfer[] @relation("PresidencyDecider")
+
+  @@unique([universityId, studentNumber])
+  @@index([departmentId])
+}
+
+enum SystemRole {
+  USER
+  ADMIN
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model University {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  faculties Faculty[]
+  users     User[]
+  clubs     Club[]
+}
+
+model Faculty {
+  id           String @id @default(uuid())
+  name         String
+  universityId String
+
+  university  University   @relation(fields: [universityId], references: [id])
+  departments Department[]
+
+  @@unique([universityId, name])
+}
+
+model Department {
+  id        String @id @default(uuid())
+  name      String
+  facultyId String
+
+  faculty Faculty @relation(fields: [facultyId], references: [id])
+  users   User[]
+
+  @@unique([facultyId, name])
+}
+
+model Club {
+  id               String     @id @default(uuid())
+  universityId     String
+  representativeId String
+  name             String
+  description      String?
+  status           ClubStatus @default(PENDING)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  university     University   @relation(fields: [universityId], references: [id])
+  representative User         @relation("ClubRepresentative", fields: [representativeId], references: [id])
+  members        ClubMember[]
+  presidencyTransfers PresidencyTransfer[]
+  events         Event[]
+  follows        Follow[]
+
+  @@index([universityId])
+}
+
+enum ClubStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model Follow {
+  id        String   @id @default(uuid())
+  userId    String
+  clubId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  club Club @relation(fields: [clubId], references: [id])
+
+  @@unique([userId, clubId])
+  @@index([clubId])
+}
+
+model ClubMember {
+  id       String         @id @default(uuid())
+  userId   String
+  clubId   String
+  role     ClubMemberRole
+  joinedAt DateTime       @default(now())
+  leftAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+  club Club @relation(fields: [clubId], references: [id])
+
+  @@unique([userId, clubId], where: { leftAt: null })
+  @@index([clubId, leftAt])
+}
+
+enum ClubMemberRole {
+  PRESIDENT
+  VICE_PRESIDENT
+  MANAGER
+}
+
+model Event {
+  id          String @id @default(uuid())
+  clubId      String
+  createdById String
+
+  name        String
+  description String?
+  image       String?
+  eventType   EventType
+
+  startAt DateTime
+  endAt   DateTime
+
+  location   String?
+  onlineLink String?
+
+  applicationStartAt DateTime
+  applicationEndAt   DateTime
+  applicationType    ApplicationType
+  capacity           Int?
+
+  status EventStatus
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  club         Club          @relation(fields: [clubId], references: [id])
+  createdBy    User          @relation(fields: [createdById], references: [id])
+  applications Application[]
+
+  @@index([clubId, status])
+  @@index([startAt])
+}
+
+enum EventType {
+  PHYSICAL
+  ONLINE
+}
+
+enum ApplicationType {
+  PUBLIC
+  APPROVAL_REQUIRED
+}
+
+enum EventStatus {
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+model Application {
+  id              String            @id @default(uuid())
+  eventId         String
+  userId          String
+  status          ApplicationStatus
+  appliedAt       DateTime          @default(now())
+  rejectionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event      Event       @relation(fields: [eventId], references: [id])
+  user       User        @relation(fields: [userId], references: [id])
+  attendance Attendance?
+
+  @@index([eventId, status])
+  @@index([eventId, appliedAt])
+  @@index([userId, eventId])
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WAITLISTED
+  WITHDRAWN
+}
+
+model Attendance {
+  id            String            @id @default(uuid())
+  applicationId String            @unique
+  status        AttendanceStatus?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id])
+}
+
+enum AttendanceStatus {
+  ATTENDED
+  NOT_ATTENDED
+}
+
+// Append-only record of significant actions. Kept even after the entity is deleted,
+// so `payload` holds a snapshot of the entity at the time of the action.
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  payload    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+}
+
+// Presidency transfer request. Only one PENDING request per club at a time.
+// The old president's ClubMember record is closed and the new role is recorded
+// as a new record, so the history stays intact.
+model PresidencyTransfer {
+  id            String                   @id @default(uuid())
+  clubId        String
+  requestedById String
+  candidateId   String
+  status        PresidencyTransferStatus @default(PENDING)
+  createdAt     DateTime                 @default(now())
+  decidedAt     DateTime?
+  decidedById   String?
+
+  club      Club  @relation(fields: [clubId], references: [id])
+  requestedBy User  @relation("PresidencyRequester", fields: [requestedById], references: [id])
+  candidate   User  @relation("PresidencyCandidate", fields: [candidateId], references: [id])
+  decidedBy   User? @relation("PresidencyDecider", fields: [decidedById], references: [id])
+
+  @@unique([clubId], where: { status: "PENDING" })
+  @@index([status])
+}
+
+enum PresidencyTransferStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
