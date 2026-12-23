@@ -1,0 +1,62 @@
+package com.hakankuru.utep_android.core.di
+
+import com.hakankuru.utep_android.BuildConfig
+import com.hakankuru.utep_android.core.network.AuthInterceptor
+import com.hakankuru.utep_android.core.network.TokenAuthenticator
+import com.hakankuru.utep_android.core.network.createHttpClient
+import com.hakankuru.utep_android.core.network.createRetrofit
+import com.hakankuru.utep_android.features.auth.data.AuthApi
+import com.hakankuru.utep_android.features.universities.data.UniversityApi
+import com.hakankuru.utep_android.features.users.data.UsersApi
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
+import retrofit2.Retrofit
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideJson(): Json = Json { ignoreUnknownKeys = true }
+
+    @Provides
+    @Singleton
+    @PublicRetrofit
+    fun providePublicRetrofit(json: Json): Retrofit =
+        createRetrofit(BuildConfig.API_BASE_URL, createHttpClient(), json)
+
+    @Provides
+    @Singleton
+    @AuthedRetrofit
+    fun provideAuthedRetrofit(
+        json: Json,
+        authInterceptor: AuthInterceptor,
+        tokenAuthenticator: TokenAuthenticator,
+    ): Retrofit {
+        val client = createHttpClient().newBuilder()
+            .addInterceptor(authInterceptor)
+            .authenticator(tokenAuthenticator)
+            .build()
+        return createRetrofit(BuildConfig.API_BASE_URL, client, json)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthApi(@PublicRetrofit retrofit: Retrofit): AuthApi =
+        retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideUniversityApi(@PublicRetrofit retrofit: Retrofit): UniversityApi =
+        retrofit.create(UniversityApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideUsersApi(@AuthedRetrofit retrofit: Retrofit): UsersApi =
+        retrofit.create(UsersApi::class.java)
+}
