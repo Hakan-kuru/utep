@@ -28,6 +28,7 @@ import {
   CreateDepartmentDto,
   CreateClubDto,
   CreateFacultyDto,
+  SearchUsersQueryDto,
   CreateUniversityDto,
   ListClubApplicationsQueryDto,
   ListClubsQueryDto,
@@ -70,6 +71,12 @@ export class AdminController {
     @Body() body: CreateDepartmentDto,
   ) {
     return this.admin.createDepartment(facultyId, body.name);
+  }
+
+  @Get('users')
+  @ApiZodQuery(SearchUsersQueryDto)
+  searchUsers(@Query() query: SearchUsersQueryDto) {
+    return this.admin.searchUsers(query.q);
   }
 
   @Post('clubs')

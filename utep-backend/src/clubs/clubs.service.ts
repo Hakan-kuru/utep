@@ -172,6 +172,8 @@ export class ClubsService {
     const users = await this.prisma.user.findMany({
       where: {
         universityId: club.universityId,
+        // A vice president cannot change their own role, so they are never offered to themselves.
+        NOT: { id: actorId },
         OR: [
           { firstName: { contains: q, mode: 'insensitive' } },
           { lastName: { contains: q, mode: 'insensitive' } },

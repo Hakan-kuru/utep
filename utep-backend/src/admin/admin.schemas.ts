@@ -11,6 +11,9 @@ const createClubSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   presidentId: z.uuid(),
 });
+const searchUsersQuerySchema = z.object({
+  q: z.string().trim().min(2).max(100),
+});
 const listClubsQuerySchema = z.object({
   status: z.enum(['APPROVED', 'SUSPENDED']).optional(),
 });
@@ -23,5 +26,6 @@ export class CreateUniversityDto extends createZodDto(createUniversitySchema) {}
 export class CreateFacultyDto extends createZodDto(createFacultySchema) {}
 export class CreateDepartmentDto extends createZodDto(createDepartmentSchema) {}
 export class CreateClubDto extends createZodDto(createClubSchema) {}
+export class SearchUsersQueryDto extends createZodDto(searchUsersQuerySchema) {}
 export class ListClubsQueryDto extends createZodDto(listClubsQuerySchema) {}
 export class ListClubApplicationsQueryDto extends createZodDto(listClubApplicationsQuerySchema) {}

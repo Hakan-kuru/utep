@@ -1,5 +1,6 @@
 package com.hakankuru.utep_android.features.admin.data
 
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -17,4 +18,10 @@ interface AdminApi {
 
     @POST("admin/club-applications/{applicationId}/reject")
     suspend fun rejectClubApplication(@Path("applicationId") applicationId: String): ClubApplicationDecisionDto
+
+    @GET("admin/users")
+    suspend fun searchUsers(@Query("q") query: String): List<AdminUserDto>
+
+    @POST("admin/clubs")
+    suspend fun createClub(@Body request: AdminCreateClubRequest): AdminCreatedClubDto
 }

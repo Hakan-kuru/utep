@@ -12,6 +12,7 @@ import com.hakankuru.utep_android.core.session.SessionStore
 import com.hakankuru.utep_android.features.auth.ui.LoginScreen
 import com.hakankuru.utep_android.features.auth.ui.RegisterScreen
 import com.hakankuru.utep_android.features.admin.ui.AdminClubApprovalsScreen
+import com.hakankuru.utep_android.features.admin.ui.AdminCreateClubScreen
 import com.hakankuru.utep_android.features.auth.ui.StartScreen
 import com.hakankuru.utep_android.features.clubs.data.ClubRoleDto
 import com.hakankuru.utep_android.features.clubs.ui.ClubApplicationScreen
@@ -26,6 +27,7 @@ private object Routes {
     const val HOME = "home"
     const val CLUB_APPLY = "club/apply"
     const val ADMIN_CLUBS = "admin/clubs"
+    const val ADMIN_CREATE_CLUB = "admin/clubs/new"
     const val MANAGED_CLUBS = "clubs/managed"
     const val MEMBERS = "club/{clubId}/members/{role}"
 
@@ -83,6 +85,7 @@ fun UtepNavHost(sessionStore: SessionStore) {
                 onApplyClubClick = { navController.navigate(Routes.CLUB_APPLY) },
                 onAdminClubsClick = { navController.navigate(Routes.ADMIN_CLUBS) },
                 onManagedClubsClick = { navController.navigate(Routes.MANAGED_CLUBS) },
+                onAdminCreateClubClick = { navController.navigate(Routes.ADMIN_CREATE_CLUB) },
             )
         }
 
@@ -95,6 +98,13 @@ fun UtepNavHost(sessionStore: SessionStore) {
 
         composable(Routes.ADMIN_CLUBS) {
             AdminClubApprovalsScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.ADMIN_CREATE_CLUB) {
+            AdminCreateClubScreen(
                 viewModel = hiltViewModel(),
                 onBack = { navController.popBackStack() },
             )

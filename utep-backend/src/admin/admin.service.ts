@@ -65,6 +65,28 @@ export class AdminService {
     }
   }
 
+  // Global search for choosing a user (e.g. a club president). Results are capped.
+  searchUsers(q: string) {
+    return this.prisma.user.findMany({
+      where: {
+        OR: [
+          { firstName: { contains: q, mode: 'insensitive' } },
+          { lastName: { contains: q, mode: 'insensitive' } },
+          { studentNumber: q },
+        ],
+      },
+      orderBy: { firstName: 'asc' },
+      take: 20,
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        studentNumber: true,
+        universityId: true,
+      },
+    });
+  }
+
   // Admin opens an approved club directly. The given user becomes its president, in the
   // same university as the user.
   async createClub(dto: { name: string; description?: string; presidentId: string }) {

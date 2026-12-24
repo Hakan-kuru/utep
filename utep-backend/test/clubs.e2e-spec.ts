@@ -284,6 +284,15 @@ describe('Clubs (e2e)', () => {
     expect(res.body.some((u: { id: string }) => u.id === applicant.id)).toBe(false);
   });
 
+  it('never offers the searching user to themselves', async () => {
+    const res = await request(http())
+      .get(`/clubs/${clubId}/member-candidates`)
+      .query({ q: 'applicant' })
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(200);
+    expect(res.body.some((u: { id: string }) => u.id === applicant.id)).toBe(false);
+  });
+
   it('finds a candidate by exact student number and refuses searches from non-managers', async () => {
     const res = await request(http())
       .get(`/clubs/${clubId}/member-candidates`)
@@ -305,6 +314,27 @@ describe('Clubs (e2e)', () => {
       .get(`/clubs/${clubId}/member-candidates`)
       .query({ q: 'a' })
       .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(400);
+  });
+
+  it('lets an admin search users by name, and refuses non-admins', async () => {
+    const res = await request(http())
+      .get('/admin/users')
+      .query({ q: 'newcomer' })
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect(res.body.map((u: { id: string }) => u.id)).toContain(newcomer.id);
+
+    await request(http())
+      .get('/admin/users')
+      .query({ q: 'newcomer' })
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(403);
+
+    await request(http())
+      .get('/admin/users')
+      .query({ q: 'n' })
+      .set('Authorization', `Bearer ${adminToken}`)
       .expect(400);
   });
 
