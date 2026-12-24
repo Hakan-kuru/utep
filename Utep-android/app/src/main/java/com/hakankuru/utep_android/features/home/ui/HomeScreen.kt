@@ -25,6 +25,7 @@ fun HomeScreen(
     onAdminClubsClick: () -> Unit = {},
     onManagedClubsClick: () -> Unit = {},
     onAdminCreateClubClick: () -> Unit = {},
+    onEventsClick: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val user = state.user
@@ -88,6 +89,15 @@ fun HomeScreen(
             ) {
                 Text("Kulüp aç (admin)")
             }
+        }
+
+        OutlinedButton(
+            onClick = onEventsClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+        ) {
+            Text("Etkinlikler")
         }
 
         OutlinedButton(

@@ -24,12 +24,12 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Auth | tamam | giriş, kayıt, oturum kalıcılığı, token yenileme, çıkış tamam |
 | Universities | tamam | tamam (yalnızca okuma, kayıt ve girişte seçici) |
 | Users | tamam | kısmen (profil ekranı yok) |
-| Events | tamam | yok |
-| Clubs | tamam | kısmen (yalnızca başvuru formu) |
+| Events | tamam | liste ve detay (öğrenci), başvuru yok |
+| Clubs | tamam | kısmen (başvuru formu, yönettiğim kulüpler, üye yönetimi) |
 | Club Applications | tamam | başvuru formu ve admin onay listesi tamam |
 | Applications | tamam | yok |
 | Attendance | tamam | yok |
-| Admin | tamam | kısmen (yalnızca kulüp başvuru onayı) |
+| Admin | tamam | kısmen (kulüp başvuru onayı, doğrudan kulüp açma) |
 | Club Management | — | yok |
 
 Eski Expo uygulamasındaki ekranlar iptal edildi; Android durumu yukarıdaki tabloyla eşleşmeyen eski bir ifade görürsen tabloya güven.

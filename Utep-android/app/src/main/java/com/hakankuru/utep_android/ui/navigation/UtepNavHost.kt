@@ -18,6 +18,8 @@ import com.hakankuru.utep_android.features.clubs.data.ClubRoleDto
 import com.hakankuru.utep_android.features.clubs.ui.ClubApplicationScreen
 import com.hakankuru.utep_android.features.clubs.ui.ClubMembersScreen
 import com.hakankuru.utep_android.features.clubs.ui.ManagedClubsScreen
+import com.hakankuru.utep_android.features.events.ui.EventDetailScreen
+import com.hakankuru.utep_android.features.events.ui.EventsListScreen
 import com.hakankuru.utep_android.features.home.ui.HomeScreen
 
 private object Routes {
@@ -28,6 +30,10 @@ private object Routes {
     const val CLUB_APPLY = "club/apply"
     const val ADMIN_CLUBS = "admin/clubs"
     const val ADMIN_CREATE_CLUB = "admin/clubs/new"
+    const val EVENTS = "events"
+    const val EVENT_DETAIL = "events/{eventId}"
+
+    fun eventDetail(eventId: String) = "events/$eventId"
     const val MANAGED_CLUBS = "clubs/managed"
     const val MEMBERS = "club/{clubId}/members/{role}"
 
@@ -86,6 +92,7 @@ fun UtepNavHost(sessionStore: SessionStore) {
                 onAdminClubsClick = { navController.navigate(Routes.ADMIN_CLUBS) },
                 onManagedClubsClick = { navController.navigate(Routes.MANAGED_CLUBS) },
                 onAdminCreateClubClick = { navController.navigate(Routes.ADMIN_CREATE_CLUB) },
+                onEventsClick = { navController.navigate(Routes.EVENTS) },
             )
         }
 
@@ -98,6 +105,21 @@ fun UtepNavHost(sessionStore: SessionStore) {
 
         composable(Routes.ADMIN_CLUBS) {
             AdminClubApprovalsScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.EVENTS) {
+            EventsListScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+                onEventClick = { id -> navController.navigate(Routes.eventDetail(id)) },
+            )
+        }
+
+        composable(Routes.EVENT_DETAIL) {
+            EventDetailScreen(
                 viewModel = hiltViewModel(),
                 onBack = { navController.popBackStack() },
             )

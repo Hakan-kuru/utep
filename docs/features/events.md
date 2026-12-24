@@ -31,7 +31,8 @@ Etkinlik domain'i: oluşturma, yayınlama, düzenleme, iptal, silme, listeleme, 
 
 ## Mobil
 
-- Android (Kotlin) tarafında henüz yok. Hedef: öğrenci için liste ve detay; yönetici için oluşturma, düzenleme, iptal ve silme (`club-management` içinde).
+- Android (Kotlin) tarafında `features/events`: yaklaşan etkinlik listesi ve detay (öğrenci görünümü). Detayda kişisel başvuru ve yoklama durumu gösterilir.
+- Henüz yok: etkinliğe başvuru, başvuru geri çekme. Yönetici işlemleri (oluşturma, düzenleme, iptal, silme) `club-management` içinde, henüz yok.
 - Eski Expo ekranları (`EventListScreen`, `EventDetailScreen`) iptal edildi; yeniden yazılacak.
 
 ## Gereksinim referansları
