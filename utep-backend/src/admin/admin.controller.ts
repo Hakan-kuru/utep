@@ -28,8 +28,10 @@ import {
   CreateDepartmentDto,
   CreateFacultyDto,
   CreateUniversityDto,
+  ListClubApplicationsQueryDto,
   ListClubsQueryDto,
 } from './admin.schemas';
+import { ClubApplicationsService } from '../club-applications/club-applications.service';
 
 @ApiTags('admin')
 @ApiBearerAuth()
@@ -39,6 +41,7 @@ import {
 export class AdminController {
   constructor(
     private readonly admin: AdminService,
+    private readonly applications: ClubApplicationsService,
     private readonly presidency: PresidencyService,
     private readonly clubs: ClubsService,
     private readonly events: EventsService,
@@ -74,20 +77,33 @@ export class AdminController {
     return this.admin.listClubs(query.status);
   }
 
-  @Post('clubs/:clubId/approve')
-  approveClub(@Param('clubId', ParseUUIDPipe) clubId: string) {
-    return this.admin.approveClub(clubId);
+  @Get('club-applications')
+  @ApiZodQuery(ListClubApplicationsQueryDto)
+  listClubApplications(@Query() query: ListClubApplicationsQueryDto) {
+    return this.applications.listForAdmin(query.status);
   }
 
-  @Post('clubs/:clubId/reject')
-  rejectClub(@Param('clubId', ParseUUIDPipe) clubId: string) {
-    return this.admin.rejectClub(clubId);
+  // Onay: kulüp açılır, başvuran PRESIDENT olur.
+  @Post('club-applications/:applicationId/approve')
+  approveClubApplication(@Param('applicationId', ParseUUIDPipe) applicationId: string) {
+    return this.applications.approve(applicationId);
+  }
+
+  @Post('club-applications/:applicationId/reject')
+  rejectClubApplication(@Param('applicationId', ParseUUIDPipe) applicationId: string) {
+    return this.applications.reject(applicationId);
   }
 
   @Post('clubs/:clubId/suspend')
   @HttpCode(HttpStatus.OK)
   suspendClub(@Param('clubId', ParseUUIDPipe) clubId: string) {
     return this.admin.suspendClub(clubId);
+  }
+
+  @Post('clubs/:clubId/reactivate')
+  @HttpCode(HttpStatus.OK)
+  reactivateClub(@Param('clubId', ParseUUIDPipe) clubId: string) {
+    return this.admin.reactivateClub(clubId);
   }
 
   @Get('presidency-transfers')

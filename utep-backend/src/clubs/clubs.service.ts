@@ -13,7 +13,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { ClubAccessService, MANAGER_ROLES } from './club-access.service';
-import { AddMemberDto, CreateClubDto, UpdateClubDto } from './clubs.schemas';
+import { AddMemberDto, UpdateClubDto } from './clubs.schemas';
 
 const clubSelect = {
   id: true,
@@ -44,39 +44,7 @@ export class ClubsService {
     private readonly access: ClubAccessService,
   ) {}
 
-  // Anyone can apply; the club stays PENDING until a global ADMIN approves it.
-  async apply(userId: string, dto: CreateClubDto) {
-    const applicant = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { universityId: true },
-    });
-
-    const representativeId = dto.representativeId ?? userId;
-    const representative = await this.prisma.user.findUnique({
-      where: { id: representativeId },
-      select: { universityId: true },
-    });
-    if (!representative) {
-      throw new BadRequestException('Representative not found');
-    }
-    if (representative.universityId !== applicant.universityId) {
-      throw new BadRequestException(
-        'Representative must belong to the same university',
-      );
-    }
-
-    return this.prisma.club.create({
-      data: {
-        name: dto.name,
-        description: dto.description,
-        universityId: applicant.universityId,
-        representativeId,
-        status: ClubStatus.PENDING,
-      },
-      select: clubSelect,
-    });
-  }
-
+  // Kulüp açılışı kulüp başvurusu üzerinden yapılır (ClubApplicationsService.approve).
   listApproved() {
     return this.prisma.club.findMany({
       where: { status: ClubStatus.APPROVED },

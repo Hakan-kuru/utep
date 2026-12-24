@@ -98,6 +98,8 @@ export async function seedClub(
 export async function cleanup(prisma: PrismaService, tag: string): Promise<void> {
   const inUniversity = { university: { name: { startsWith: tag } } };
   const inClubUniversity = { club: inClubFilter(tag) };
+  // Club applications reference users and (once approved) clubs, so they go before both.
+  await prisma.clubApplication.deleteMany({ where: inUniversity });
   await prisma.attendance.deleteMany({
     where: { application: { event: { club: inClubFilter(tag) } } },
   });

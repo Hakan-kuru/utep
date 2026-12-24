@@ -10,6 +10,7 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Users | `users` | `feature/users` | [users.md](users.md) |
 | Universities | `universities` | `feature/universities` | [universities.md](universities.md) |
 | Clubs | `clubs` | `feature/clubs` | [clubs.md](clubs.md) |
+| Club Applications | `club-applications` | `feature/clubs` (başvuru), `feature/admin` (onay) | [club-applications.md](club-applications.md) |
 | Events | `events` | `feature/events` | [events.md](events.md) |
 | Applications | `applications` | `feature/applications` | [applications.md](applications.md) |
 | Attendance | `attendance` | `feature/attendance` | [attendance.md](attendance.md) |
@@ -24,10 +25,11 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Universities | tamam | tamam (yalnızca okuma, kayıt ve girişte seçici) |
 | Users | tamam | kısmen (profil ekranı yok) |
 | Events | tamam | yok |
-| Clubs | tamam | yok |
+| Clubs | tamam | kısmen (yalnızca başvuru formu) |
+| Club Applications | tamam | başvuru formu ve admin onay listesi tamam |
 | Applications | tamam | yok |
 | Attendance | tamam | yok |
-| Admin | tamam | yok |
+| Admin | tamam | kısmen (yalnızca kulüp başvuru onayı) |
 | Club Management | — | yok |
 
 Eski Expo uygulamasındaki ekranlar iptal edildi; Android durumu yukarıdaki tabloyla eşleşmeyen eski bir ifade görürsen tabloya güven.

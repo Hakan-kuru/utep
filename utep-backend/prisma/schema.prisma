@@ -27,6 +27,8 @@ model User {
   applications     Application[]
   createdEvents    Event[]
   representedClubs Club[]     @relation("ClubRepresentative")
+  clubApplicationsSubmitted   ClubApplication[] @relation("ClubApplicant")
+  clubApplicationsRepresented ClubApplication[] @relation("ClubApplicationRepresentative")
   follows          Follow[]
   refreshTokens    RefreshToken[]
   presidencyRequests   PresidencyTransfer[] @relation("PresidencyRequester")
@@ -63,6 +65,7 @@ model University {
   faculties Faculty[]
   users     User[]
   clubs     Club[]
+  clubApplications ClubApplication[]
 }
 
 model Faculty {
@@ -93,12 +96,15 @@ model Club {
   representativeId String
   name             String
   description      String?
-  status           ClubStatus @default(PENDING)
+  // Kulüp yalnızca onaylandığında açılır (ClubApplication → Club). Bekleyen ve reddedilen
+  // başvurular burada değil, ClubApplication tablosunda tutulur.
+  status           ClubStatus @default(APPROVED)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
   university     University   @relation(fields: [universityId], references: [id])
   representative User         @relation("ClubRepresentative", fields: [representativeId], references: [id])
+  application    ClubApplication?
   members        ClubMember[]
   presidencyTransfers PresidencyTransfer[]
   events         Event[]
@@ -108,10 +114,36 @@ model Club {
 }
 
 enum ClubStatus {
+  APPROVED
+  SUSPENDED
+}
+
+// Kulüp başvurusu. Onaylanınca aynı transaction içinde Club kaydı açılır, başvurucu/temsilci
+// PRESIDENT olur ve clubId bu kayda bağlanır. Reddedilen başvuruda clubId boş kalır.
+model ClubApplication {
+  id               String                 @id @default(uuid())
+  universityId     String
+  applicantId      String
+  representativeId String
+  name             String
+  description      String?
+  status           ClubApplicationStatus  @default(PENDING)
+  clubId           String?                @unique
+  createdAt        DateTime               @default(now())
+  reviewedAt       DateTime?
+
+  university     University @relation(fields: [universityId], references: [id])
+  applicant      User        @relation("ClubApplicant", fields: [applicantId], references: [id])
+  representative User        @relation("ClubApplicationRepresentative", fields: [representativeId], references: [id])
+  club           Club?       @relation(fields: [clubId], references: [id])
+
+  @@index([universityId, status])
+}
+
+enum ClubApplicationStatus {
   PENDING
   APPROVED
   REJECTED
-  SUSPENDED
 }
 
 model Follow {

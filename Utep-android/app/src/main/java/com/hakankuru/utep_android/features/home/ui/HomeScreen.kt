@@ -8,18 +8,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.hakankuru.utep_android.features.auth.data.SystemRoleDto
 
 // Geçici ana ekran: giriş/kayıt akışının sonunda kullanıcıyı karşılar. Etkinlik ekranları sonraki adımda.
 @Composable
-fun HomeScreen(viewModel: HomeViewModel) {
+fun HomeScreen(
+    viewModel: HomeViewModel,
+    onApplyClubClick: () -> Unit = {},
+    onAdminClubsClick: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsState()
     val user = state.user
+    // Yönetici bölümü yalnızca ADMIN sistem rolüne gösterilir; yetki yine backend'de kontrol edilir.
+    val isAdmin = user?.systemRole == SystemRoleDto.ADMIN
 
     Column(
         modifier = Modifier
@@ -45,10 +53,30 @@ fun HomeScreen(viewModel: HomeViewModel) {
             )
         }
         Button(
-            onClick = viewModel::signOut,
+            onClick = onApplyClubClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 32.dp),
+        ) {
+            Text("Kulüp başvurusu yap")
+        }
+
+        if (isAdmin) {
+            Button(
+                onClick = onAdminClubsClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+            ) {
+                Text("Kulüp başvurularını yönet")
+            }
+        }
+
+        OutlinedButton(
+            onClick = viewModel::signOut,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
         ) {
             Text("Çıkış yap")
         }

@@ -9,6 +9,7 @@ import { UsersModule } from './users/users.module';
 import { AdminModule } from './admin/admin.module';
 import { UniversitiesModule } from './universities/universities.module';
 import { ClubsModule } from './clubs/clubs.module';
+import { ClubApplicationsModule } from './club-applications/club-applications.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { EventsModule } from './events/events.module';
@@ -24,6 +25,7 @@ import { EventsModule } from './events/events.module';
     AdminModule,
     UniversitiesModule,
     ClubsModule,
+    ClubApplicationsModule,
     ApplicationsModule,
     AttendanceModule,
     EventsModule,

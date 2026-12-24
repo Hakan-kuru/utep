@@ -18,20 +18,12 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { OptionalJwtGuard } from '../common/optional-jwt.guard';
 import { ClubsService } from './clubs.service';
-import { AddMemberDto, CreateClubDto, UpdateClubDto } from './clubs.schemas';
+import { AddMemberDto, UpdateClubDto } from './clubs.schemas';
 
 @ApiTags('clubs')
 @Controller()
 export class ClubsController {
   constructor(private readonly clubs: ClubsService) {}
-
-  @Post('clubs')
-  @ApiZodBody(CreateClubDto)
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
-  apply(@CurrentUser() user: AuthUser, @Body() body: CreateClubDto) {
-    return this.clubs.apply(user.id, body);
-  }
 
   @Get('clubs')
   list() {

@@ -4,7 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { ClubStatus, SystemRole } from '../generated/prisma/client';
+import { SystemRole } from '../generated/prisma/client';
 import { cleanup, createUser, loginAs, Seed, seedClub, seedUniversity, TestUser } from './helpers';
 
 describe('Clubs (e2e)', () => {
@@ -22,6 +22,7 @@ describe('Clubs (e2e)', () => {
   let otherToken: string;
   let newcomerToken: string;
   let adminToken: string;
+  let applicationId: string;
   let clubId: string;
 
   beforeAll(async () => {
@@ -48,47 +49,58 @@ describe('Clubs (e2e)', () => {
   });
 
   it('requires authentication to apply for a club', async () => {
-    await request(http()).post('/clubs').send({ name: 'Anon Club' }).expect(401);
+    await request(http()).post('/club-applications').send({ name: 'Anon Club' }).expect(401);
   });
 
-  it('creates a club application in PENDING with the applicant as representative', async () => {
+  it('records an application as PENDING with the applicant as representative, and opens no club', async () => {
     const res = await request(http())
-      .post('/clubs')
+      .post('/club-applications')
       .set('Authorization', `Bearer ${applicantToken}`)
       .send({ name: `${tag} Robotics` })
       .expect(201);
 
-    clubId = res.body.id;
-    expect(res.body.status).toBe(ClubStatus.PENDING);
+    applicationId = res.body.id;
+    expect(res.body.status).toBe('PENDING');
     expect(res.body.representativeId).toBe(applicant.id);
+    expect(res.body.clubId).toBeNull();
+
+    const clubs = await prisma.club.count({ where: { name: `${tag} Robotics` } });
+    expect(clubs).toBe(0);
   });
 
-  it('hides pending clubs from the public list and from anonymous detail', async () => {
-    const list = await request(http()).get('/clubs').expect(200);
-    expect(list.body.map((c: { id: string }) => c.id)).not.toContain(clubId);
-    await request(http()).get(`/clubs/${clubId}`).expect(404);
-  });
-
-  it('lets the representative see their own pending club', async () => {
-    await request(http())
-      .get(`/clubs/${clubId}`)
+  it('lets the applicant see their own application', async () => {
+    const mine = await request(http())
+      .get('/me/club-applications')
       .set('Authorization', `Bearer ${applicantToken}`)
       .expect(200);
+    expect(mine.body.map((a: { id: string }) => a.id)).toContain(applicationId);
+  });
+
+  it('hides pending applications from the public club list', async () => {
+    const list = await request(http()).get('/clubs').expect(200);
+    expect(list.body.map((c: { name: string }) => c.name)).not.toContain(`${tag} Robotics`);
   });
 
   it('rejects approval by a non-admin', async () => {
     await request(http())
-      .post(`/admin/clubs/${clubId}/approve`)
+      .post(`/admin/club-applications/${applicationId}/approve`)
       .set('Authorization', `Bearer ${applicantToken}`)
       .expect(403);
   });
 
-  it('approves the club and makes the representative PRESIDENT', async () => {
+  it('approves the application: opens the club and makes the applicant PRESIDENT', async () => {
     const res = await request(http())
-      .post(`/admin/clubs/${clubId}/approve`)
+      .post(`/admin/club-applications/${applicationId}/approve`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(201);
-    expect(res.body.status).toBe(ClubStatus.APPROVED);
+    expect(res.body.status).toBe('APPROVED');
+    expect(res.body.clubId).toEqual(expect.any(String));
+    clubId = res.body.clubId;
+
+    const club = await prisma.club.findUniqueOrThrow({ where: { id: clubId } });
+    expect(club.name).toBe(`${tag} Robotics`);
+    expect(club.status).toBe('APPROVED');
+    expect(club.representativeId).toBe(applicant.id);
 
     const list = await request(http()).get('/clubs').expect(200);
     expect(list.body.map((c: { id: string }) => c.id)).toContain(clubId);
@@ -101,11 +113,46 @@ describe('Clubs (e2e)', () => {
       .expect(201);
   });
 
-  it('rejects an approve on a club that is not PENDING or SUSPENDED', async () => {
+  it('refuses to approve or reject an application that is no longer pending', async () => {
     await request(http())
-      .post(`/admin/clubs/${clubId}/reject`)
+      .post(`/admin/club-applications/${applicationId}/approve`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(409);
+    await request(http())
+      .post(`/admin/club-applications/${applicationId}/reject`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(409);
+  });
+
+  it('rejects an application without opening any club, and then refuses to approve it', async () => {
+    const pending = await request(http())
+      .post('/club-applications')
+      .set('Authorization', `Bearer ${newcomerToken}`)
+      .send({ name: `${tag} Chess` })
+      .expect(201);
+
+    const rejected = await request(http())
+      .post(`/admin/club-applications/${pending.body.id}/reject`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(201);
+    expect(rejected.body.status).toBe('REJECTED');
+    expect(rejected.body.clubId).toBeNull();
+
+    expect(await prisma.club.count({ where: { name: `${tag} Chess` } })).toBe(0);
+
+    await request(http())
+      .post(`/admin/club-applications/${pending.body.id}/approve`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(409);
+  });
+
+  it('lists applications for the admin, filtered by status', async () => {
+    const pendingOnly = await request(http())
+      .get('/admin/club-applications?status=PENDING')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect(pendingOnly.body.every((a: { status: string }) => a.status === 'PENDING')).toBe(true);
+    expect(pendingOnly.body.map((a: { id: string }) => a.id)).not.toContain(applicationId);
   });
 
   it('follows and unfollows a club idempotently', async () => {
@@ -177,7 +224,9 @@ describe('Clubs (e2e)', () => {
       .expect(400);
   });
 
-  it('suspends an approved club and allows re-approval', async () => {
+  it('suspends an approved club, hides it, and reactivates it without creating a new club', async () => {
+    const clubsBefore = await prisma.club.count({ where: { universityId: seed.universityId } });
+
     await request(http())
       .post(`/admin/clubs/${clubId}/suspend`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -190,24 +239,15 @@ describe('Clubs (e2e)', () => {
       });
 
     await request(http())
-      .post(`/admin/clubs/${clubId}/approve`)
+      .post(`/admin/clubs/${clubId}/reactivate`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .expect(201);
-  });
+      .expect(200);
 
-  it('rejects a pending club and then refuses to approve it', async () => {
-    const pending = await request(http())
-      .post('/clubs')
-      .set('Authorization', `Bearer ${newcomerToken}`)
-      .send({ name: `${tag} Chess` })
-      .expect(201);
+    // Yeniden etkinleştirme yeni kulüp açmaz.
+    expect(await prisma.club.count({ where: { universityId: seed.universityId } })).toBe(clubsBefore);
 
     await request(http())
-      .post(`/admin/clubs/${pending.body.id}/reject`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .expect(201);
-    await request(http())
-      .post(`/admin/clubs/${pending.body.id}/approve`)
+      .post(`/admin/clubs/${clubId}/reactivate`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(409);
   });

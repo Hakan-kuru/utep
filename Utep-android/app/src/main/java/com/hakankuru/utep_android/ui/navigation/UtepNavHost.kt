@@ -11,7 +11,9 @@ import androidx.navigation.compose.rememberNavController
 import com.hakankuru.utep_android.core.session.SessionStore
 import com.hakankuru.utep_android.features.auth.ui.LoginScreen
 import com.hakankuru.utep_android.features.auth.ui.RegisterScreen
+import com.hakankuru.utep_android.features.admin.ui.AdminClubApprovalsScreen
 import com.hakankuru.utep_android.features.auth.ui.StartScreen
+import com.hakankuru.utep_android.features.clubs.ui.ClubApplicationScreen
 import com.hakankuru.utep_android.features.home.ui.HomeScreen
 
 private object Routes {
@@ -19,6 +21,8 @@ private object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val HOME = "home"
+    const val CLUB_APPLY = "club/apply"
+    const val ADMIN_CLUBS = "admin/clubs"
 }
 
 @Composable
@@ -67,7 +71,25 @@ fun UtepNavHost(sessionStore: SessionStore) {
         }
 
         composable(Routes.HOME) {
-            HomeScreen(viewModel = hiltViewModel())
+            HomeScreen(
+                viewModel = hiltViewModel(),
+                onApplyClubClick = { navController.navigate(Routes.CLUB_APPLY) },
+                onAdminClubsClick = { navController.navigate(Routes.ADMIN_CLUBS) },
+            )
+        }
+
+        composable(Routes.CLUB_APPLY) {
+            ClubApplicationScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.ADMIN_CLUBS) {
+            AdminClubApprovalsScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

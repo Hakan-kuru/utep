@@ -17,6 +17,7 @@ The current domain model consists of the following entities:
 * `Faculty`
 * `Department`
 * `Club`
+* `ClubApplication`
 * `ClubMember`
 * `Event`
 * `Application`
@@ -46,6 +47,10 @@ erDiagram
     CLUB ||--o{ FOLLOW : followed_by
 
     USER ||--o{ CLUB : represents
+
+    UNIVERSITY ||--o{ CLUB_APPLICATION : receives
+    USER ||--o{ CLUB_APPLICATION : submits
+    CLUB_APPLICATION |o--o| CLUB : opens
 
     CLUB ||--o{ EVENT : organizes
     USER ||--o{ EVENT : creates
@@ -95,6 +100,19 @@ erDiagram
         bigint university_id FK
         bigint representative_id FK
         datetime createdAt
+    }
+
+    CLUB_APPLICATION {
+        bigint id PK
+        string name
+        string description
+        enum status
+        bigint university_id FK
+        bigint applicant_id FK
+        bigint representative_id FK
+        bigint club_id FK "nullable, unique"
+        datetime createdAt
+        datetime reviewedAt
     }
 
     CLUB_MEMBER {
@@ -270,16 +288,14 @@ Club
 
 A club belongs to a university.
 
-A club is created through an application submitted by a user, who is named as the club representative. A global `ADMIN` reviews the application.
+A club is never created directly. It is opened from an approved `ClubApplication` (see §3.5a). A global `ADMIN` approves the application; the club and its first president are created in the same transaction.
 
 `status`:
 
-* `PENDING`
 * `APPROVED`
-* `REJECTED`
 * `SUSPENDED`
 
-Only `APPROVED` clubs are active on the platform. On approval, the representative receives the `PRESIDENT` role through a new `ClubMember` record.
+Only `APPROVED` clubs are active on the platform. On approval, the applicant (the representative) receives the `PRESIDENT` role through a new `ClubMember` record.
 
 When a club is `SUSPENDED`, its events are hidden from everyone except admins and the club's managers, and they stop accepting new applications. Existing records are kept (see Business rules §19).
 
@@ -289,7 +305,40 @@ Relationship:
 
 ```text
 University 1 ─── N Club
+ClubApplication 0..1 ─── 1 Club
 ```
+
+---
+
+### 3.5a ClubApplication
+
+Represents a user's request to open a club. It is kept separate from `Club` so that pending and rejected requests never appear as clubs.
+
+```text
+ClubApplication
+├── id
+├── university
+├── applicant
+├── representative
+├── name
+├── description
+├── status
+├── club            (nullable, set on approval)
+├── createdAt
+└── reviewedAt
+```
+
+`status`:
+
+* `PENDING`: waiting for an admin decision. `club` is empty.
+* `APPROVED`: a `Club` was opened and linked through `club`. The representative is its `PRESIDENT`.
+* `REJECTED`: no club was opened. `club` stays empty.
+
+`APPROVED` and `REJECTED` are final; a decided application cannot be decided again.
+
+The representative defaults to the applicant. A representative must belong to the same university.
+
+Detail: [features/club-applications.md](features/club-applications.md).
 
 ---
 
@@ -628,6 +677,17 @@ Memberships are not deleted when a user leaves a club.
 leftAt = NULL  → active
 leftAt != NULL → historical
 ```
+
+### Club application and club
+
+A club is not created by a user directly. A `ClubApplication` is created first, and a `Club` is opened only when a global `ADMIN` approves it.
+
+```text
+ClubApplication (PENDING) → APPROVED  + Club (APPROVED) + PRESIDENT ClubMember
+ClubApplication (PENDING) → REJECTED  (no Club)
+```
+
+Pending and rejected applications are never stored in the `Club` table. `Club.status` is only `APPROVED` or `SUSPENDED`.
 
 ### Event creator
 

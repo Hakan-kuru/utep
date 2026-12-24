@@ -119,6 +119,12 @@ src/
 │   ├── clubs.module.ts
 │   └── dto/
 │
+├── club-applications/
+│   ├── club-applications.controller.ts
+│   ├── club-applications.service.ts
+│   ├── club-applications.module.ts
+│   └── club-applications.schemas.ts
+│
 ├── events/
 │   ├── events.controller.ts
 │   ├── events.service.ts
@@ -230,6 +236,8 @@ Temel sorumluluklar:
 * Kulüp üyelik ilişkileri
 * Kulüp yöneticilik rolleri
 * Kulübe ait etkinliklerin yönetim bağlamı
+
+Kulüp açma süreci `club-applications` modülündedir: kullanıcı başvurur (`ClubApplication`, `PENDING`), admin onaylar. Onay, aynı transaction içinde kulübü (`APPROVED`) açar, başvuranı `PRESIDENT` üyeliğiyle ekler ve başvuruyu kulübe bağlar. Red kulüp açmaz. `clubs` modülü yalnızca `APPROVED` ve `SUSPENDED` kulüpleri yönetir. Ayrıntılar: [features/club-applications.md](../features/club-applications.md).
 
 Kulüp yöneticisi ayrı bir User tipi olarak modellenmez.
 

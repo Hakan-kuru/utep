@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ClubMemberRole, ClubStatus } from '../../generated/prisma/client';
+import { ClubStatus } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 function isUniqueViolation(error: unknown): boolean {
@@ -82,53 +82,22 @@ export class AdminService {
     });
   }
 
-  // PENDING or SUSPENDED → APPROVED. The representative becomes PRESIDENT.
-  async approveClub(clubId: string) {
-    const club = await this.findClubInStatus(clubId, [
-      ClubStatus.PENDING,
-      ClubStatus.SUSPENDED,
-    ]);
-
-    return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.club.update({
-        where: { id: clubId },
-        data: { status: ClubStatus.APPROVED },
-        select: { id: true, status: true, representativeId: true },
-      });
-
-      const hasActiveMembership = await tx.clubMember.findFirst({
-        where: { userId: club.representativeId, clubId, leftAt: null },
-        select: { id: true },
-      });
-      if (!hasActiveMembership) {
-        await tx.clubMember.create({
-          data: {
-            userId: club.representativeId,
-            clubId,
-            role: ClubMemberRole.PRESIDENT,
-          },
-        });
-      }
-      return updated;
-    });
-  }
-
-  // PENDING → REJECTED.
-  async rejectClub(clubId: string) {
-    await this.findClubInStatus(clubId, [ClubStatus.PENDING]);
-    return this.prisma.club.update({
-      where: { id: clubId },
-      data: { status: ClubStatus.REJECTED },
-      select: { id: true, status: true },
-    });
-  }
-
   // APPROVED → SUSPENDED.
   async suspendClub(clubId: string) {
     await this.findClubInStatus(clubId, [ClubStatus.APPROVED]);
     return this.prisma.club.update({
       where: { id: clubId },
       data: { status: ClubStatus.SUSPENDED },
+      select: { id: true, status: true },
+    });
+  }
+
+  // SUSPENDED → APPROVED. Yeni kulüp açmaz; mevcut kulüp yeniden etkinleşir.
+  async reactivateClub(clubId: string) {
+    await this.findClubInStatus(clubId, [ClubStatus.SUSPENDED]);
+    return this.prisma.club.update({
+      where: { id: clubId },
+      data: { status: ClubStatus.APPROVED },
       select: { id: true, status: true },
     });
   }

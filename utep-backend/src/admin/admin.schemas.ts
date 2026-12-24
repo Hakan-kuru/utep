@@ -7,10 +7,15 @@ const createUniversitySchema = z.object({ name: nameField });
 const createFacultySchema = z.object({ name: nameField });
 const createDepartmentSchema = z.object({ name: nameField });
 const listClubsQuerySchema = z.object({
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']).optional(),
+  status: z.enum(['APPROVED', 'SUSPENDED']).optional(),
+});
+
+const listClubApplicationsQuerySchema = z.object({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
 });
 
 export class CreateUniversityDto extends createZodDto(createUniversitySchema) {}
 export class CreateFacultyDto extends createZodDto(createFacultySchema) {}
 export class CreateDepartmentDto extends createZodDto(createDepartmentSchema) {}
 export class ListClubsQueryDto extends createZodDto(listClubsQuerySchema) {}
+export class ListClubApplicationsQueryDto extends createZodDto(listClubApplicationsQuerySchema) {}

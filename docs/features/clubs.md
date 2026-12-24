@@ -2,18 +2,29 @@
 
 ## Kapsam
 
-Kulüp domain'i: kulüp kaydı ve onayı, üyelik, takip, yönetici rolleri, başkanlık devri. Kulübe ait etkinlikler `events` feature'ındadır; kulüp yönetim ekranları `club-management` ile ortak çalışır.
+Kulüp domain'i: onaylanmış kulüpler, üyelik, takip, yönetici rolleri, başkanlık devri. Kulübe ait etkinlikler `events` feature'ındadır; kulüp yönetim ekranları `club-management` ile ortak çalışır.
+
+Kulübün nasıl açıldığı (başvuru ve admin onayı) `club-applications` feature'ındadır: [club-applications.md](club-applications.md). Bir `Club` kaydı yalnızca başvuru onaylandığında oluşur.
 
 ## İşlev
 
-- Öğrenci kulüp kurmak için başvurur (`PENDING`). Onay admin tarafından verilir.
-- Kulüp listesi ve detayı; kulüp `APPROVED` değilse yalnızca admin ve temsilci görür.
+- Kulüp listesi ve detayı. Listede yalnızca `APPROVED` kulüpler görünür.
+- Askıya alınmış (`SUSPENDED`) kulübün detayını yalnızca admin ve temsilcisi görür.
 - Öğrenci kulübü takip eder. Takip resmi üyelik değildir (§9, §23).
 - Başkan ve başkan yardımcısı üye ekler, rol atar (başkan yardımcısı yalnızca başkan atayabilir), üye çıkarır.
 - Kullanıcı kulüpten ayrılabilir. Başkan doğrudan ayrılamaz; önce başkanlık devretmelidir.
 - Başkan ve başkan yardımcısı kulüp bilgisini (ad, açıklama) düzenler.
 - **Başkanlık devri:** başkan veya başkan yardımcısı aktif bir üyeyi aday gösterir; admin onaylar. Onayda eski başkan `MANAGER` olur, aday `PRESIDENT` olur.
 - Üyelik ve rol geçmişi korunur: değişiklikte eski kayıt kapatılır (`leftAt`), yenisi açılır.
+
+## Kulüp durumları
+
+| Durum | Anlamı |
+|---|---|
+| `APPROVED` | Aktif kulüp. Listede görünür, etkinlik açabilir. |
+| `SUSPENDED` | Admin tarafından askıya alınmış. Etkinlikler gizlenir, yeni başvuru alınmaz. Admin yeniden etkinleştirebilir. |
+
+Bekleyen (`PENDING`) ve reddedilen (`REJECTED`) başvurular kulüp kaydı değildir; `club-applications` feature'ında tutulur.
 
 ## Roller ve yetkiler
 
@@ -30,9 +41,8 @@ Bir kullanıcı sınırsız sayıda kulüpte yönetici olabilir (karar: sınır 
 
 | Method | Yol | Açıklama |
 |---|---|---|
-| POST | `/clubs` | Kulüp başvurusu (PENDING) |
 | GET | `/clubs` | Onaylı kulüpler |
-| GET | `/clubs/:clubId` | Kulüp detayı |
+| GET | `/clubs/:clubId` | Kulüp detayı (`myRole` dahil) |
 | PATCH | `/clubs/:clubId` | Kulüp bilgisi (başkan, başkan yardımcısı) |
 | GET | `/me/managed-clubs` | Kullanıcının yönettiği kulüpler ve rolü |
 | GET | `/me/follows` | Takip edilen kulüpler |
@@ -44,11 +54,11 @@ Bir kullanıcı sınırsız sayıda kulüpte yönetici olabilir (karar: sınır 
 | GET | `/clubs/:clubId/presidency-transfers` | Kulübün devir talepleri (yönetici görür) |
 | POST | `/presidency-transfers/:id/cancel` | Talebi iptal et |
 
-Admin uçları (onay, askı, devir onayı) `admin` feature'ında.
+Kulüp başvurusu (`POST /club-applications`, `GET /me/club-applications`) ve admin uçları (başvuru onayı/reddi, askıya alma, yeniden etkinleştirme, devir onayı) sırasıyla `club-applications` ve `admin` feature'larındadır.
 
 ## Mobil
 
-Android (Kotlin) tarafında henüz yok. Hedef: `features/clubs` (keşif, detay, takip, başvuru, ayrılma). Yönetici tarafındaki kulüp ekranları `club-management` içinde.
+Android (Kotlin) tarafında kulüp başvuru formu `features/clubs` altında var ([club-applications.md](club-applications.md)). Kulüp keşfi, detay, takip ve ayrılma ekranları henüz yok. Yönetici tarafındaki kulüp ekranları `club-management` içinde.
 
 > Eski Expo uygulamasındaki kulüp ekranları iptal edildi; yeni uygulama bunlara bağlı değil.
 
@@ -59,7 +69,7 @@ Android (Kotlin) tarafında henüz yok. Hedef: `features/clubs` (keşif, detay, 
 ## Durum
 
 - Backend: tamam
-- Mobil: yok (keşif, takip, başvuru, ayrılma, devir, kulüp bilgisi)
+- Mobil: kısmen (yalnızca başvuru formu). Keşif, detay, takip, ayrılma, devir ve kulüp bilgisi ekranları yok.
 
 ## Açık noktalar
 

@@ -5,7 +5,9 @@ import com.hakankuru.utep_android.core.network.AuthInterceptor
 import com.hakankuru.utep_android.core.network.TokenAuthenticator
 import com.hakankuru.utep_android.core.network.createHttpClient
 import com.hakankuru.utep_android.core.network.createRetrofit
+import com.hakankuru.utep_android.features.admin.data.AdminApi
 import com.hakankuru.utep_android.features.auth.data.AuthApi
+import com.hakankuru.utep_android.features.clubs.data.ClubApplicationsApi
 import com.hakankuru.utep_android.features.universities.data.UniversityApi
 import com.hakankuru.utep_android.features.users.data.UsersApi
 import dagger.Module
@@ -59,4 +61,14 @@ object NetworkModule {
     @Singleton
     fun provideUsersApi(@AuthedRetrofit retrofit: Retrofit): UsersApi =
         retrofit.create(UsersApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideClubApplicationsApi(@AuthedRetrofit retrofit: Retrofit): ClubApplicationsApi =
+        retrofit.create(ClubApplicationsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAdminApi(@AuthedRetrofit retrofit: Retrofit): AdminApi =
+        retrofit.create(AdminApi::class.java)
 }
