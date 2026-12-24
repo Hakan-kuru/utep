@@ -23,6 +23,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onApplyClubClick: () -> Unit = {},
     onAdminClubsClick: () -> Unit = {},
+    onManagedClubsClick: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val user = state.user
@@ -59,6 +60,14 @@ fun HomeScreen(
                 .padding(top = 32.dp),
         ) {
             Text("Kulüp başvurusu yap")
+        }
+        OutlinedButton(
+            onClick = onManagedClubsClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+        ) {
+            Text("Yönettiğim kulüpler")
         }
 
         if (isAdmin) {

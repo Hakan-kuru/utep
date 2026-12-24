@@ -15,6 +15,15 @@ import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { ClubAccessService, MANAGER_ROLES } from './club-access.service';
 import { AddMemberDto, UpdateClubDto } from './clubs.schemas';
 
+const memberSelect = {
+  id: true,
+  role: true,
+  joinedAt: true,
+  user: {
+    select: { id: true, firstName: true, lastName: true, studentNumber: true },
+  },
+} as const;
+
 const clubSelect = {
   id: true,
   name: true,
@@ -129,8 +138,67 @@ export class ClubsService {
     if (dto.role === ClubMemberRole.VICE_PRESIDENT && actorRole !== ClubMemberRole.PRESIDENT) {
       throw new ForbiddenException('Only the president can assign vice presidents');
     }
+    // A vice president's role changes only through a presidency transfer or club closure.
+    if (dto.userId === actorId && actorRole === ClubMemberRole.VICE_PRESIDENT) {
+      throw new ForbiddenException('A vice president cannot change their own role');
+    }
 
     return this.setMembership(clubId, dto);
+  }
+
+  // Active roster of an approved club. Any manager role may view it.
+  async listMembers(actorId: string, clubId: string) {
+    await this.assertApproved(clubId);
+    await this.access.assertManager(actorId, clubId);
+    return this.prisma.clubMember.findMany({
+      where: { clubId, leftAt: null },
+      orderBy: { joinedAt: 'asc' },
+      select: memberSelect,
+    });
+  }
+
+  // Users of the club's university matching the query, with their active role in this club.
+  // Only the president and vice president search, because they are the ones who assign roles.
+  async findMemberCandidates(actorId: string, clubId: string, q: string) {
+    const club = await this.assertApproved(clubId);
+    const actorRole = await this.access.getActiveRole(actorId, clubId);
+    if (
+      actorRole !== ClubMemberRole.PRESIDENT &&
+      actorRole !== ClubMemberRole.VICE_PRESIDENT
+    ) {
+      throw new ForbiddenException('Only the president or vice president can search members');
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: {
+        universityId: club.universityId,
+        OR: [
+          { firstName: { contains: q, mode: 'insensitive' } },
+          { lastName: { contains: q, mode: 'insensitive' } },
+          { studentNumber: q },
+        ],
+      },
+      orderBy: { firstName: 'asc' },
+      take: 20,
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        studentNumber: true,
+        clubMemberships: {
+          where: { clubId, leftAt: null },
+          select: { role: true },
+          take: 1,
+        },
+      },
+    });
+    return users.map((user) => ({
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      studentNumber: user.studentNumber,
+      clubRole: user.clubMemberships[0]?.role ?? null,
+    }));
   }
 
   // Global admin: assigns VICE_PRESIDENT or MANAGER. The presidency only changes
@@ -166,6 +234,11 @@ export class ClubsService {
     }
     if (target.universityId !== club.universityId) {
       throw new BadRequestException('User must belong to the club’s university');
+    }
+    // The presidency changes only through the transfer flow, never by reassigning the president.
+    const targetRole = await this.access.getActiveRole(dto.userId, clubId);
+    if (targetRole === ClubMemberRole.PRESIDENT) {
+      throw new ConflictException('The president’s role can only change through a presidency transfer');
     }
 
     // Membership history: close the current record, then open a new one.

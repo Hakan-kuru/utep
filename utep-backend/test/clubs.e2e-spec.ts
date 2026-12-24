@@ -146,6 +146,21 @@ describe('Clubs (e2e)', () => {
       .expect(409);
   });
 
+  it('lets an applicant apply again after a rejection', async () => {
+    const res = await request(http())
+      .post('/club-applications')
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .send({ name: 'Yeniden Başvuru Kulübü' })
+      .expect(201);
+    expect(res.body.status).toBe('PENDING');
+    expect(res.body.clubId).toBeNull();
+
+    await request(http())
+      .post(`/admin/club-applications/${res.body.id}/reject`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(201);
+  });
+
   it('lists applications for the admin, filtered by status', async () => {
     const pendingOnly = await request(http())
       .get('/admin/club-applications?status=PENDING')
@@ -204,6 +219,14 @@ describe('Clubs (e2e)', () => {
       .expect(403);
   });
 
+  it('does not let a vice president change their own role', async () => {
+    await request(http())
+      .post(`/clubs/${clubId}/members`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ userId: other.id, role: 'MANAGER' })
+      .expect(403);
+  });
+
   it('lets a vice president add a manager and remove them again', async () => {
     await request(http())
       .post(`/clubs/${clubId}/members`)
@@ -221,6 +244,106 @@ describe('Clubs (e2e)', () => {
     await request(http())
       .delete(`/clubs/${clubId}/members/${applicant.id}`)
       .set('Authorization', `Bearer ${otherToken}`)
+      .expect(400);
+  });
+
+  it('refuses to change the president’s own role', async () => {
+    await request(http())
+      .post(`/clubs/${clubId}/members`)
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .send({ userId: applicant.id, role: 'MANAGER' })
+      .expect(409);
+  });
+
+  it('lists the active roster for managers only', async () => {
+    const res = await request(http())
+      .get(`/clubs/${clubId}/members`)
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(200);
+
+    const president = res.body.find((m: { user: { id: string } }) => m.user.id === applicant.id);
+    expect(president.role).toBe('PRESIDENT');
+    expect(res.body.every((m: { leftAt?: unknown }) => m.leftAt === undefined)).toBe(true);
+
+    await request(http())
+      .get(`/clubs/${clubId}/members`)
+      .set('Authorization', `Bearer ${newcomerToken}`)
+      .expect(403);
+  });
+
+  it('lets the president search candidates by name and shows their current role', async () => {
+    const res = await request(http())
+      .get(`/clubs/${clubId}/member-candidates`)
+      .query({ q: 'other' })
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(200);
+
+    const found = res.body.find((u: { id: string }) => u.id === other.id);
+    expect(found).toBeDefined();
+    expect(found.clubRole).toBe('VICE_PRESIDENT');
+    expect(res.body.some((u: { id: string }) => u.id === applicant.id)).toBe(false);
+  });
+
+  it('finds a candidate by exact student number and refuses searches from non-managers', async () => {
+    const res = await request(http())
+      .get(`/clubs/${clubId}/member-candidates`)
+      .query({ q: newcomer.studentNumber })
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(200);
+    expect(res.body.map((u: { id: string }) => u.id)).toEqual([newcomer.id]);
+    expect(res.body[0].clubRole).toBeNull();
+
+    await request(http())
+      .get(`/clubs/${clubId}/member-candidates`)
+      .query({ q: 'other' })
+      .set('Authorization', `Bearer ${newcomerToken}`)
+      .expect(403);
+  });
+
+  it('rejects a candidate query shorter than two characters', async () => {
+    await request(http())
+      .get(`/clubs/${clubId}/member-candidates`)
+      .query({ q: 'a' })
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .expect(400);
+  });
+
+  it('refuses direct club creation by a non-admin', async () => {
+    await request(http())
+      .post('/admin/clubs')
+      .set('Authorization', `Bearer ${applicantToken}`)
+      .send({ name: 'Yetkisiz Kulüp', presidentId: newcomer.id })
+      .expect(403);
+  });
+
+  it('lets an admin open a club directly, with the given user as president', async () => {
+    const res = await request(http())
+      .post('/admin/clubs')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Doğrudan Kulüp', description: 'Admin açtı', presidentId: newcomer.id })
+      .expect(201);
+    expect(res.body.status).toBe('APPROVED');
+    expect(res.body.representativeId).toBe(newcomer.id);
+
+    // The named president can manage members right away (proves the PRESIDENT membership).
+    await request(http())
+      .post(`/clubs/${res.body.id}/members`)
+      .set('Authorization', `Bearer ${newcomerToken}`)
+      .send({ userId: other.id, role: 'MANAGER' })
+      .expect(201);
+  });
+
+  it('refuses a direct club for an unknown president and a too-short name', async () => {
+    await request(http())
+      .post('/admin/clubs')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Bilinmeyen Başkan', presidentId: '00000000-0000-4000-8000-000000000000' })
+      .expect(404);
+
+    await request(http())
+      .post('/admin/clubs')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'A', presidentId: newcomer.id })
       .expect(400);
   });
 

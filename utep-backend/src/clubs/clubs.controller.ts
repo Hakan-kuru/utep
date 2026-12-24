@@ -9,6 +9,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -18,7 +19,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { OptionalJwtGuard } from '../common/optional-jwt.guard';
 import { ClubsService } from './clubs.service';
-import { AddMemberDto, UpdateClubDto } from './clubs.schemas';
+import { AddMemberDto, MemberCandidatesQueryDto, UpdateClubDto } from './clubs.schemas';
 
 @ApiTags('clubs')
 @Controller()
@@ -97,6 +98,28 @@ export class ClubsController {
     @Body() body: AddMemberDto,
   ) {
     return this.clubs.addMember(user.id, clubId, body);
+  }
+
+  @Get('clubs/:clubId/members')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  listMembers(
+    @CurrentUser() user: AuthUser,
+    @Param('clubId', ParseUUIDPipe) clubId: string,
+  ) {
+    return this.clubs.listMembers(user.id, clubId);
+  }
+
+  @Get('clubs/:clubId/member-candidates')
+  @ApiZodQuery(MemberCandidatesQueryDto)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  findMemberCandidates(
+    @CurrentUser() user: AuthUser,
+    @Param('clubId', ParseUUIDPipe) clubId: string,
+    @Query() query: MemberCandidatesQueryDto,
+  ) {
+    return this.clubs.findMemberCandidates(user.id, clubId, query.q);
   }
 
   @Delete('clubs/:clubId/membership')

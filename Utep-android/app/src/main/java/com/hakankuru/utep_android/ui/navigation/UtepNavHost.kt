@@ -13,7 +13,10 @@ import com.hakankuru.utep_android.features.auth.ui.LoginScreen
 import com.hakankuru.utep_android.features.auth.ui.RegisterScreen
 import com.hakankuru.utep_android.features.admin.ui.AdminClubApprovalsScreen
 import com.hakankuru.utep_android.features.auth.ui.StartScreen
+import com.hakankuru.utep_android.features.clubs.data.ClubRoleDto
 import com.hakankuru.utep_android.features.clubs.ui.ClubApplicationScreen
+import com.hakankuru.utep_android.features.clubs.ui.ClubMembersScreen
+import com.hakankuru.utep_android.features.clubs.ui.ManagedClubsScreen
 import com.hakankuru.utep_android.features.home.ui.HomeScreen
 
 private object Routes {
@@ -23,6 +26,10 @@ private object Routes {
     const val HOME = "home"
     const val CLUB_APPLY = "club/apply"
     const val ADMIN_CLUBS = "admin/clubs"
+    const val MANAGED_CLUBS = "clubs/managed"
+    const val MEMBERS = "club/{clubId}/members/{role}"
+
+    fun members(clubId: String, role: ClubRoleDto) = "club/$clubId/members/${role.name}"
 }
 
 @Composable
@@ -75,6 +82,7 @@ fun UtepNavHost(sessionStore: SessionStore) {
                 viewModel = hiltViewModel(),
                 onApplyClubClick = { navController.navigate(Routes.CLUB_APPLY) },
                 onAdminClubsClick = { navController.navigate(Routes.ADMIN_CLUBS) },
+                onManagedClubsClick = { navController.navigate(Routes.MANAGED_CLUBS) },
             )
         }
 
@@ -87,6 +95,21 @@ fun UtepNavHost(sessionStore: SessionStore) {
 
         composable(Routes.ADMIN_CLUBS) {
             AdminClubApprovalsScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.MANAGED_CLUBS) {
+            ManagedClubsScreen(
+                viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+                onClubClick = { clubId, role -> navController.navigate(Routes.members(clubId, role)) },
+            )
+        }
+
+        composable(Routes.MEMBERS) {
+            ClubMembersScreen(
                 viewModel = hiltViewModel(),
                 onBack = { navController.popBackStack() },
             )

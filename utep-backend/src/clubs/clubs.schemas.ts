@@ -11,5 +11,10 @@ const updateClubSchema = z.object({
   description: z.string().trim().max(2000).nullable().optional(),
 });
 
+const memberCandidatesQuerySchema = z.object({
+  q: z.string().trim().min(2).max(100),
+});
+
 export class UpdateClubDto extends createZodDto(updateClubSchema) {}
 export class AddMemberDto extends createZodDto(addMemberSchema) {}
+export class MemberCandidatesQueryDto extends createZodDto(memberCandidatesQuerySchema) {}

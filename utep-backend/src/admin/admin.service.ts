@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ClubStatus } from '../../generated/prisma/client';
+import { ClubMemberRole, ClubStatus } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 function isUniqueViolation(error: unknown): boolean {
@@ -63,6 +63,42 @@ export class AdminService {
       }
       throw error;
     }
+  }
+
+  // Admin opens an approved club directly. The given user becomes its president, in the
+  // same university as the user.
+  async createClub(dto: { name: string; description?: string; presidentId: string }) {
+    const president = await this.prisma.user.findUnique({
+      where: { id: dto.presidentId },
+      select: { id: true, universityId: true },
+    });
+    if (!president) {
+      throw new NotFoundException('User not found');
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const club = await tx.club.create({
+        data: {
+          name: dto.name,
+          description: dto.description,
+          universityId: president.universityId,
+          representativeId: president.id,
+          status: ClubStatus.APPROVED,
+        },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          status: true,
+          universityId: true,
+          representativeId: true,
+          createdAt: true,
+        },
+      });
+      await tx.clubMember.create({
+        data: { userId: president.id, clubId: club.id, role: ClubMemberRole.PRESIDENT },
+      });
+      return club;
+    });
   }
 
   listClubs(status?: ClubStatus) {

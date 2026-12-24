@@ -26,6 +26,7 @@ import { EventsService } from '../events/events.service';
 import { AdminService } from './admin.service';
 import {
   CreateDepartmentDto,
+  CreateClubDto,
   CreateFacultyDto,
   CreateUniversityDto,
   ListClubApplicationsQueryDto,
@@ -69,6 +70,13 @@ export class AdminController {
     @Body() body: CreateDepartmentDto,
   ) {
     return this.admin.createDepartment(facultyId, body.name);
+  }
+
+  @Post('clubs')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiZodBody(CreateClubDto)
+  createClub(@Body() body: CreateClubDto) {
+    return this.admin.createClub(body);
   }
 
   @Get('clubs')

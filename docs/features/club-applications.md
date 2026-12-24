@@ -65,5 +65,9 @@ Veri: Prisma modeli `ClubApplication`, enum `ClubApplicationStatus` (`PENDING`, 
 
 - Temsilci seçimi: gereksinim §4.1, başvuru sırasında bir temsilcinin belirtilmesini istiyor. Backend `representativeId` alanını destekliyor, ancak Android formunda seçim yok (aday listesi için kullanıcı arama ucu gerekiyor).
 - Başvuru reddinde sebep alınıp alınmayacağı ve başvuranın kendi bekleyen başvurusunu geri çekip çekemeyeceği netleşmedi.
-- Reddedilen başvuruların yeniden başvurulabilmesi (aynı ad ile) kararlaştırılmadı; şu an kısıt yok.
 - Kulüp adının benzersizliği tanımlı değil; aynı isimde birden fazla kulüp açılabilir.
+
+## Karar notları
+
+- Reddedilen başvuru yeniden gönderilebilir. Yeni bir `PENDING` başvuru açılır; eskisi `REJECTED` olarak kalır.
+- Admin, başvuru olmadan doğrudan kulüp açabilir: `POST /admin/clubs` (`name`, isteğe bağlı `description`, `presidentId`). Kulüp hemen `APPROVED` olur ve `presidentId` kullanıcısı başkan olur.

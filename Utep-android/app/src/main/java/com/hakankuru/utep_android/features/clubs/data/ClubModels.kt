@@ -41,6 +41,9 @@ sealed class ClubError : Exception() {
     /** 400: istek doğrulamadan geçmedi. */
     data class Invalid(val detail: String) : ClubError()
 
+    /** 403: bu işlem için kulüpte yetkin yok. */
+    data object Forbidden : ClubError()
+
     /** 404: kayıt bulunamadı. */
     data object NotFound : ClubError()
 
@@ -64,6 +67,7 @@ internal suspend fun <T> clubCall(block: suspend () -> T): Result<T> =
 
 private fun HttpException.toClubError(): ClubError = when (code()) {
     400 -> ClubError.Invalid("Kulüp bilgileri geçersiz. Adı ve açıklamayı kontrol edin")
+    403 -> ClubError.Forbidden
     404 -> ClubError.NotFound
     409 -> ClubError.Conflict
     else -> ClubError.Unknown(code())

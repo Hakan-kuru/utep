@@ -21,6 +21,7 @@ Global sistem yöneticisinin (`ADMIN` sistem rolü) platform üzerindeki yetkile
 | POST | `/admin/universities/:id/faculties` | Fakülte oluştur |
 | POST | `/admin/faculties/:id/departments` | Bölüm oluştur |
 | GET | `/admin/club-applications` | Kulüp başvuruları (`?status=PENDING\|APPROVED\|REJECTED`) |
+| POST | `/admin/clubs` | Kulübü doğrudan aç; `presidentId` kullanıcısı başkan olur |
 | POST | `/admin/club-applications/:id/approve` | Başvuruyu onayla: kulüp açılır, başvuran `PRESIDENT` olur |
 | POST | `/admin/club-applications/:id/reject` | Başvuruyu reddet (kulüp açılmaz) |
 | GET | `/admin/clubs` | Kulüp listesi (`?status=APPROVED\|SUSPENDED`) |

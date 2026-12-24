@@ -47,7 +47,9 @@ Bir kullanıcı sınırsız sayıda kulüpte yönetici olabilir (karar: sınır 
 | GET | `/me/managed-clubs` | Kullanıcının yönettiği kulüpler ve rolü |
 | GET | `/me/follows` | Takip edilen kulüpler |
 | POST / DELETE | `/clubs/:clubId/follow` | Takip et / bırak |
-| POST | `/clubs/:clubId/members` | Üye ekle veya rol ata |
+| GET | `/clubs/:clubId/members` | Aktif üye listesi (yönetici ve üstü görür) |
+| GET | `/clubs/:clubId/member-candidates?q=` | Üniversitedeki aday arama, mevcut rolüyle (yalnızca başkan ve başkan yardımcısı, en az 2 karakter) |
+| POST | `/clubs/:clubId/members` | Üye ekle veya rol ata (başkanın rolü değiştirilemez; başkan yardımcısı kendi rolünü değiştiremez) |
 | DELETE | `/clubs/:clubId/members/:userId` | Üye çıkar |
 | DELETE | `/clubs/:clubId/membership` | Kendi üyeliğinden ayrıl |
 | POST | `/clubs/:clubId/presidency-transfers` | Devir talebi oluştur |
@@ -58,7 +60,7 @@ Kulüp başvurusu (`POST /club-applications`, `GET /me/club-applications`) ve ad
 
 ## Mobil
 
-Android (Kotlin) tarafında kulüp başvuru formu `features/clubs` altında var ([club-applications.md](club-applications.md)). Kulüp keşfi, detay, takip ve ayrılma ekranları henüz yok. Yönetici tarafındaki kulüp ekranları `club-management` içinde.
+Android (Kotlin) tarafında `features/clubs` altında: kulüp başvuru formu ([club-applications.md](club-applications.md)), "Yönettiğim kulüpler" listesi ve üye yönetim ekranı (üye listesi, aday arama, başkan yardımcısı/yönetici atama, çıkarma). Üye ekranı yetkiye göre düğme gösterir: başkan yardımcısı yalnızca yönetici atayıp çıkarabilir, başkan ikisini de yapabilir. Kulüp keşfi, detay, takip ve ayrılma ekranları henüz yok.
 
 > Eski Expo uygulamasındaki kulüp ekranları iptal edildi; yeni uygulama bunlara bağlı değil.
 
@@ -69,9 +71,12 @@ Android (Kotlin) tarafında kulüp başvuru formu `features/clubs` altında var 
 ## Durum
 
 - Backend: tamam
-- Mobil: kısmen (yalnızca başvuru formu). Keşif, detay, takip, ayrılma, devir ve kulüp bilgisi ekranları yok.
+- Mobil: kısmen (başvuru formu, yönetilen kulüpler, üye yönetimi). Keşif, detay, takip, ayrılma, devir ve kulüp bilgisi ekranları yok.
 
 ## Açık noktalar
+
+- Karar: başkan yardımcısı başka bir başkan yardımcısı atayamaz; yalnızca başkan atar.
+- Karar: başkan yardımcısının kendi rolü değiştirilemez. Rol yalnızca başkanlık devriyle veya kulüp kapatılmasıyla değişir. Başkan yardımcısı yalnızca başkanın çıkarabileceği bir üyedir (§5.1).
 
 - Askıya alınmış kulübün mevcut etkinlikleri gizleniyor ve yeni başvuru alınmıyor (uygulandı). Gereksinim §22'de bu konu açık bırakılmıştı; karar mevcut uygulama olarak kayıt altına alınmalı.
 - Kulüp kaydındaki temsilci (`representative`) devirde değişmiyor; bunun yalnızca kayıt amaçlı olması onaylanmalı.
