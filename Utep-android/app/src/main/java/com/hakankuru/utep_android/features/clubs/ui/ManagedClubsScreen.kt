@@ -27,6 +27,7 @@ fun ManagedClubsScreen(
     viewModel: ManagedClubsViewModel,
     onBack: () -> Unit,
     onClubClick: (clubId: String, role: ClubRoleDto) -> Unit,
+    onEventsClick: (clubId: String) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -58,20 +59,29 @@ fun ManagedClubsScreen(
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.clubs, key = { it.id }) { club ->
-                ManagedClubCard(club = club, onClick = { onClubClick(club.id, club.role) })
+                ManagedClubCard(
+                    club = club,
+                    onMembersClick = { onClubClick(club.id, club.role) },
+                    onEventsClick = { onEventsClick(club.id) },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ManagedClubCard(club: ManagedClubDto, onClick: () -> Unit) {
+private fun ManagedClubCard(club: ManagedClubDto, onMembersClick: () -> Unit, onEventsClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(club.name, style = MaterialTheme.typography.titleMedium)
             Text(club.role.label(), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = onClick) {
-                Text("Üyeleri yönet")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onMembersClick) {
+                    Text("Üyeleri yönet")
+                }
+                OutlinedButton(onClick = onEventsClick) {
+                    Text("Etkinlikler")
+                }
             }
         }
     }

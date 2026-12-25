@@ -26,7 +26,7 @@ Etkinlik listesinin üst çubuğundaki "Yönetim" bağlantısından ulaşılır.
 
 ## Mobil yapı (Android)
 
-Henüz yok. Hedef: `features/club-management/` altında `ui/` ve `data/`. Bu feature kendi API çağrılarını tutmaz; `clubs`, `events`, `applications` ve `attendance` feature'larının repository'lerini kullanır.
+Şu an yalnızca `features/events/ui` içindeki etkinlik ekranları (`ClubEventsScreen`, `NewEventScreen`) ve `features/clubs/ui` içindeki yönetilen kulüp ekranı var. Ayrı `features/club-management/` paketi henüz açılmadı. Bu feature kendi API çağrılarını tutmaz; `clubs`, `events`, `applications` ve `attendance` feature'larının repository'lerini kullanır.
 
 ## Gereksinim referansları
 
@@ -34,7 +34,7 @@ Henüz yok. Hedef: `features/club-management/` altında `ui/` ve `data/`. Bu fea
 
 ## Durum
 
-- Mobil (Android): yok
+- Mobil (Android): yönetilen kulüpler, etkinlik listesi ve etkinlik oluşturma/yayınlama tamam. Başvuru, yoklama, QR, düzenleme ve iptal yok.
 - Kapsam: yönetilen kulüpler, etkinlik oluşturma, başvuru ve yoklama yönetimi, QR, etkinlik düzenleme ve iptal, kulüp bilgisi, devir talebi, üye yönetimi
 
 ## Açık noktalar

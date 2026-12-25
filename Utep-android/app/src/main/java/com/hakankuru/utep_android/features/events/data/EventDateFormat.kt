@@ -1,6 +1,7 @@
 package com.hakankuru.utep_android.features.events.data
 
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -9,3 +10,7 @@ private val DISPLAY: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy
 
 fun formatEventDate(iso: String, zone: ZoneId = ZoneId.systemDefault()): String =
     runCatching { DISPLAY.format(Instant.parse(iso).atZone(zone)) }.getOrDefault(iso)
+
+// Yönetici formunda girilen yerel tarih ("dd.MM.yyyy HH:mm") UTC anına çevrilir; geçersizse null.
+fun parseEventDate(input: String, zone: ZoneId = ZoneId.systemDefault()): Instant? =
+    runCatching { LocalDateTime.parse(input.trim(), DISPLAY).atZone(zone).toInstant() }.getOrNull()

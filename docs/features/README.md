@@ -24,7 +24,7 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Auth | tamam | giriş, kayıt, oturum kalıcılığı, token yenileme, çıkış tamam |
 | Universities | tamam | tamam (yalnızca okuma, kayıt ve girişte seçici) |
 | Users | tamam | kısmen (profil ekranı yok) |
-| Events | tamam | liste ve detay (öğrenci), başvuru yok |
+| Events | tamam | liste ve detay (öğrenci); yönetici etkinlik oluşturma ve yayınlama; başvuru yok |
 | Clubs | tamam | kısmen (başvuru formu, yönettiğim kulüpler, üye yönetimi) |
 | Club Applications | tamam | başvuru formu ve admin onay listesi tamam |
 | Applications | tamam | yok |

@@ -10,4 +10,10 @@ class EventsRepository @Inject constructor(private val api: EventsApi) {
 
     suspend fun detail(eventId: String): Result<EventDto> =
         clubCall { api.detail(eventId) }
+
+    suspend fun forClub(clubId: String): Result<List<EventDto>> =
+        clubCall { api.listForClub(clubId = clubId, limit = 100) }
+
+    suspend fun create(clubId: String, request: CreateEventRequest): Result<EventDto> =
+        clubCall { api.create(clubId, request) }
 }

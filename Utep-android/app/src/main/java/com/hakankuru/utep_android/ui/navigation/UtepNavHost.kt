@@ -18,8 +18,11 @@ import com.hakankuru.utep_android.features.clubs.data.ClubRoleDto
 import com.hakankuru.utep_android.features.clubs.ui.ClubApplicationScreen
 import com.hakankuru.utep_android.features.clubs.ui.ClubMembersScreen
 import com.hakankuru.utep_android.features.clubs.ui.ManagedClubsScreen
+import com.hakankuru.utep_android.features.events.ui.ClubEventsScreen
+import com.hakankuru.utep_android.features.events.ui.ClubEventsViewModel
 import com.hakankuru.utep_android.features.events.ui.EventDetailScreen
 import com.hakankuru.utep_android.features.events.ui.EventsListScreen
+import com.hakankuru.utep_android.features.events.ui.NewEventScreen
 import com.hakankuru.utep_android.features.home.ui.HomeScreen
 
 private object Routes {
@@ -38,6 +41,15 @@ private object Routes {
     const val MEMBERS = "club/{clubId}/members/{role}"
 
     fun members(clubId: String, role: ClubRoleDto) = "club/$clubId/members/${role.name}"
+
+    const val CLUB_EVENTS = "club/{clubId}/events"
+    const val NEW_EVENT = "club/{clubId}/events/new"
+
+    fun clubEvents(clubId: String) = "club/$clubId/events"
+    fun newEvent(clubId: String) = "club/$clubId/events/new"
+
+    // Yeni etkinlik yayınlanınca geri dönülen listeye bu anahtarla haber verilir.
+    const val EVENTS_CHANGED = "events_changed"
 }
 
 @Composable
@@ -137,6 +149,37 @@ fun UtepNavHost(sessionStore: SessionStore) {
                 viewModel = hiltViewModel(),
                 onBack = { navController.popBackStack() },
                 onClubClick = { clubId, role -> navController.navigate(Routes.members(clubId, role)) },
+                onEventsClick = { clubId -> navController.navigate(Routes.clubEvents(clubId)) },
+            )
+        }
+
+        composable(Routes.CLUB_EVENTS) { entry ->
+            val clubId = entry.arguments?.getString("clubId").orEmpty()
+            val handle = entry.savedStateHandle
+            val changed by handle.getStateFlow(Routes.EVENTS_CHANGED, false).collectAsState()
+            val viewModel: ClubEventsViewModel = hiltViewModel(entry)
+            // Yeni etkinlik yayınlanıp geri dönülünce liste yeniden yüklenir.
+            LaunchedEffect(changed) {
+                if (changed) {
+                    viewModel.refresh()
+                    handle[Routes.EVENTS_CHANGED] = false
+                }
+            }
+            ClubEventsScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onNewEventClick = { navController.navigate(Routes.newEvent(clubId)) },
+            )
+        }
+
+        composable(Routes.NEW_EVENT) { entry ->
+            NewEventScreen(
+                viewModel = hiltViewModel(entry),
+                onBack = { navController.popBackStack() },
+                onPublished = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(Routes.EVENTS_CHANGED, true)
+                    navController.popBackStack()
+                },
             )
         }
 
