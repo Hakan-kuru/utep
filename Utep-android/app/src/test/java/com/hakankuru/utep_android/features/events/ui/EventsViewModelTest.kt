@@ -2,6 +2,8 @@ package com.hakankuru.utep_android.features.events.ui
 
 import androidx.lifecycle.SavedStateHandle
 import com.hakankuru.utep_android.RoutingDispatcher
+import com.hakankuru.utep_android.features.applications.data.ApplicationsApi
+import com.hakankuru.utep_android.features.applications.data.ApplicationsRepository
 import com.hakankuru.utep_android.awaitState
 import com.hakankuru.utep_android.features.events.data.EventsApi
 import com.hakankuru.utep_android.features.events.data.EventsRepository
@@ -88,6 +90,7 @@ class EventsViewModelTest {
         val vm = EventDetailViewModel(
             SavedStateHandle(mapOf("eventId" to "e1")),
             repository("GET /events/e1" to jsonResponse(EVENT)),
+            ApplicationsRepository(server.retrofit().create(ApplicationsApi::class.java)),
         )
 
         val state = awaitState(vm.state) { it.event != null }
@@ -101,6 +104,7 @@ class EventsViewModelTest {
         val vm = EventDetailViewModel(
             SavedStateHandle(mapOf("eventId" to "missing")),
             repository("GET /events/missing" to jsonResponse("{}", code = 404)),
+            ApplicationsRepository(server.retrofit().create(ApplicationsApi::class.java)),
         )
 
         val state = awaitState(vm.state) { it.errorMessage != null }

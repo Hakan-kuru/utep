@@ -14,3 +14,6 @@ fun formatEventDate(iso: String, zone: ZoneId = ZoneId.systemDefault()): String 
 // Yönetici formunda girilen yerel tarih ("dd.MM.yyyy HH:mm") UTC anına çevrilir; geçersizse null.
 fun parseEventDate(input: String, zone: ZoneId = ZoneId.systemDefault()): Instant? =
     runCatching { LocalDateTime.parse(input.trim(), DISPLAY).atZone(zone).toInstant() }.getOrNull()
+
+// Backend'in gönderdiği ISO-8601 değeri; okunamazsa null.
+fun parseIsoInstant(iso: String): Instant? = runCatching { Instant.parse(iso) }.getOrNull()

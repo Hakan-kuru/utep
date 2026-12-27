@@ -2,12 +2,13 @@ package com.hakankuru.utep_android.features.events.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,6 +24,7 @@ import com.hakankuru.utep_android.features.events.data.EventTypeDto
 import com.hakankuru.utep_android.features.events.data.MyApplicationStatusDto
 import com.hakankuru.utep_android.features.events.data.MyAttendanceStatusDto
 import com.hakankuru.utep_android.features.events.data.formatEventDate
+import java.time.Instant
 
 @Composable
 fun EventDetailScreen(
@@ -44,7 +46,16 @@ fun EventDetailScreen(
         if (state.isLoading && state.event == null) CircularProgressIndicator()
         state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
-        state.event?.let { EventContent(it) }
+        state.event?.let { event ->
+            EventContent(event)
+            ApplicationSection(
+                event = event,
+                isActing = state.isActing,
+                actionMessage = state.actionMessage,
+                onApply = viewModel::apply,
+                onWithdraw = viewModel::withdraw,
+            )
+        }
     }
 }
 
@@ -75,14 +86,42 @@ private fun EventContent(event: EventDto) {
         style = MaterialTheme.typography.bodySmall,
     )
     event.capacity?.let { Text("Kontenjan: $it", style = MaterialTheme.typography.bodySmall) }
+}
 
-    // Kişisel durum: başvuru ve yoklama. Başvuru akışı henüz Android'de yok, yalnızca durum gösterilir.
+@Composable
+private fun ApplicationSection(
+    event: EventDto,
+    isActing: Boolean,
+    actionMessage: String?,
+    onApply: () -> Unit,
+    onWithdraw: () -> Unit,
+) {
+    // Kararı sunucu verir; burada yalnızca gereksiz denemeler gizlenir.
+    val action = event.applyAction(Instant.now())
+
     event.applicationStatus?.let {
         Text("Başvurunuz: ${it.label()}", style = MaterialTheme.typography.bodyMedium)
     }
     event.attendanceStatus?.let {
         Text("Yoklama: ${it.label()}", style = MaterialTheme.typography.bodyMedium)
     }
+
+    when (action) {
+        ApplyAction.APPLY -> Button(
+            onClick = onApply,
+            enabled = !isActing,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Etkinliğe başvur") }
+        ApplyAction.WITHDRAW -> OutlinedButton(
+            onClick = onWithdraw,
+            enabled = !isActing,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Başvuruyu geri çek") }
+        ApplyAction.NONE -> Unit
+    }
+
+    if (isActing) CircularProgressIndicator()
+    actionMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 }
 
 private fun MyApplicationStatusDto.label(): String = when (this) {

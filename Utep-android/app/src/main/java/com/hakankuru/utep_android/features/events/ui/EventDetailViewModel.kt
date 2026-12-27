@@ -3,6 +3,7 @@ package com.hakankuru.utep_android.features.events.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hakankuru.utep_android.features.applications.data.ApplicationsRepository
 import com.hakankuru.utep_android.features.clubs.data.ClubError
 import com.hakankuru.utep_android.features.events.data.EventDto
 import com.hakankuru.utep_android.features.events.data.EventsRepository
@@ -18,12 +19,15 @@ data class EventDetailUiState(
     val event: EventDto? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val isActing: Boolean = false,
+    val actionMessage: String? = null,
 )
 
 @HiltViewModel
 class EventDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: EventsRepository,
+    private val applications: ApplicationsRepository,
 ) : ViewModel() {
 
     private val eventId: String = checkNotNull(savedStateHandle["eventId"])
@@ -36,6 +40,26 @@ class EventDetailViewModel @Inject constructor(
     }
 
     fun refresh() = load()
+
+    fun apply() = act { applications.apply(eventId) }
+
+    fun withdraw() = act { applications.withdraw(eventId) }
+
+    private fun act(call: suspend () -> Result<*>) {
+        if (_state.value.isActing) return
+        viewModelScope.launch {
+            _state.update { it.copy(isActing = true, actionMessage = null) }
+            call()
+                .onSuccess {
+                    // Başvuru durumu sunucudan yeniden okunur; yerelde tahmin yürütülmez.
+                    _state.update { it.copy(isActing = false) }
+                    load()
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(isActing = false, actionMessage = error.toActionMessage()) }
+                }
+        }
+    }
 
     private fun load() {
         _state.update { it.copy(isLoading = true, errorMessage = null) }
@@ -52,5 +76,13 @@ class EventDetailViewModel @Inject constructor(
         is ClubError.NotFound -> "Etkinlik bulunamadı"
         is ClubError.Network -> "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin"
         else -> "Etkinlik yüklenemedi. Lütfen tekrar deneyin"
+    }
+
+    private fun Throwable.toActionMessage(): String = when (this) {
+        is ClubError.NotFound -> "Etkinlik bulunamadı"
+        // Sunucu 409 döner: pencere kapandı, etkinlik başladı, kontenjan veya mevcut başvuru gibi bir kural tuttu.
+        is ClubError.Conflict -> "Bu işlem şu an yapılamıyor. Başvuru penceresini ve mevcut başvurunuzu kontrol edin"
+        is ClubError.Network -> "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin"
+        else -> "İşlem tamamlanamadı. Lütfen tekrar deneyin"
     }
 }
