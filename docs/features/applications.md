@@ -37,7 +37,8 @@ Kapasite kontrolü etkinlik satırının kilitlenmesiyle (`SELECT ... FOR UPDATE
 ## Mobil
 
 - Android (Kotlin) `features/applications`: etkinlik detayında başvur ve başvuruyu geri çek; uygunluk kararı `features/events/ui/ApplicationEligibility.kt` içinde (sunucu yine karar verir). Başvuru sonrası etkinlik yeniden okunur.
-- Henüz yok: "başvurularım" listesi; yönetici kabul, bekleme ve red (`club-management` içinde).
+- Başvurularım listesi (`features/applications/ui/MyApplicationsScreen`): tüm başvurular, geri çekilmiş dahil; etkinliğe gitmek için dokunulur.
+- Yönetici başvuru listesi ve kararları (kabul, red, bekleme listesi): etkinlik başvuruları ekranı, `features/applications/ui/ManageEventApplicationsScreen`. Kararlar sunucuda doğrulanır; butonlar yalnızca geçerli geçişleri gösterir.
 - Eski Expo ekranları (`EventDetailScreen`, `ManageEventScreen`) iptal edildi; yeniden yazılacak.
 
 ## Gereksinim referansları
@@ -47,7 +48,7 @@ Kapasite kontrolü etkinlik satırının kilitlenmesiyle (`SELECT ... FOR UPDATE
 ## Durum
 
 - Backend: tamam
-- Mobil (Android): etkinlik detayında başvur ve geri çek. "Başvurularım" listesi ve yönetici kararları yok.
+- Mobil (Android): etkinlik detayında başvur ve geri çek; "Başvurularım" listesi; yönetici kararları (kabul, red, bekleme). Red sebebi girişi henüz yok.
 
 ## Açık noktalar
 

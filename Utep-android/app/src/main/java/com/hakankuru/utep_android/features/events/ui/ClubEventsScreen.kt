@@ -30,6 +30,7 @@ fun ClubEventsScreen(
     viewModel: ClubEventsViewModel,
     onBack: () -> Unit,
     onNewEventClick: () -> Unit,
+    onManageEventClick: (eventId: String) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -57,19 +58,22 @@ fun ClubEventsScreen(
         }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.events, key = { it.id }) { event -> EventCard(event) }
+            items(state.events, key = { it.id }) { event ->
+                EventCard(event, onManageClick = { onManageEventClick(event.id) })
+            }
         }
     }
 }
 
 @Composable
-private fun EventCard(event: EventDto) {
+private fun EventCard(event: EventDto, onManageClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(event.name, style = MaterialTheme.typography.titleMedium)
             Text(formatEventDate(event.startAt), style = MaterialTheme.typography.bodyMedium)
             Text(event.eventType.label(), style = MaterialTheme.typography.bodySmall)
             Text(event.status.label(), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = onManageClick) { Text("Başvuruları yönet") }
         }
     }
 }

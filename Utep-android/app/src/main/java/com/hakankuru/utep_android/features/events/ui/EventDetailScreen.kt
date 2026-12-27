@@ -18,10 +18,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.hakankuru.utep_android.features.applications.ui.label
 import com.hakankuru.utep_android.features.events.data.ApplicationTypeDto
 import com.hakankuru.utep_android.features.events.data.EventDto
 import com.hakankuru.utep_android.features.events.data.EventTypeDto
-import com.hakankuru.utep_android.features.events.data.MyApplicationStatusDto
 import com.hakankuru.utep_android.features.events.data.MyAttendanceStatusDto
 import com.hakankuru.utep_android.features.events.data.formatEventDate
 import java.time.Instant
@@ -124,13 +124,6 @@ private fun ApplicationSection(
     actionMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 }
 
-private fun MyApplicationStatusDto.label(): String = when (this) {
-    MyApplicationStatusDto.PENDING -> "beklemede"
-    MyApplicationStatusDto.ACCEPTED -> "kabul edildi"
-    MyApplicationStatusDto.REJECTED -> "reddedildi"
-    MyApplicationStatusDto.WAITLISTED -> "bekleme listesinde"
-    MyApplicationStatusDto.WITHDRAWN -> "geri çekildi"
-}
 
 private fun MyAttendanceStatusDto.label(): String = when (this) {
     MyAttendanceStatusDto.ATTENDED -> "katıldı"

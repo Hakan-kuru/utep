@@ -13,6 +13,10 @@ import com.hakankuru.utep_android.features.auth.ui.LoginScreen
 import com.hakankuru.utep_android.features.auth.ui.RegisterScreen
 import com.hakankuru.utep_android.features.admin.ui.AdminClubApprovalsScreen
 import com.hakankuru.utep_android.features.admin.ui.AdminCreateClubScreen
+import com.hakankuru.utep_android.features.applications.ui.ManageEventApplicationsScreen
+import com.hakankuru.utep_android.features.applications.ui.ManageEventApplicationsViewModel
+import com.hakankuru.utep_android.features.applications.ui.MyApplicationsScreen
+import com.hakankuru.utep_android.features.applications.ui.MyApplicationsViewModel
 import com.hakankuru.utep_android.features.auth.ui.StartScreen
 import com.hakankuru.utep_android.features.clubs.data.ClubRoleDto
 import com.hakankuru.utep_android.features.clubs.ui.ClubApplicationScreen
@@ -35,6 +39,10 @@ private object Routes {
     const val ADMIN_CREATE_CLUB = "admin/clubs/new"
     const val EVENTS = "events"
     const val EVENT_DETAIL = "events/{eventId}"
+    const val MY_APPLICATIONS = "applications/mine"
+    const val MANAGE_EVENT = "events/{eventId}/manage"
+
+    fun manageEvent(eventId: String) = "events/$eventId/manage"
 
     fun eventDetail(eventId: String) = "events/$eventId"
     const val MANAGED_CLUBS = "clubs/managed"
@@ -105,6 +113,7 @@ fun UtepNavHost(sessionStore: SessionStore) {
                 onManagedClubsClick = { navController.navigate(Routes.MANAGED_CLUBS) },
                 onAdminCreateClubClick = { navController.navigate(Routes.ADMIN_CREATE_CLUB) },
                 onEventsClick = { navController.navigate(Routes.EVENTS) },
+                onMyApplicationsClick = { navController.navigate(Routes.MY_APPLICATIONS) },
             )
         }
 
@@ -125,6 +134,14 @@ fun UtepNavHost(sessionStore: SessionStore) {
         composable(Routes.EVENTS) {
             EventsListScreen(
                 viewModel = hiltViewModel(),
+                onBack = { navController.popBackStack() },
+                onEventClick = { id -> navController.navigate(Routes.eventDetail(id)) },
+            )
+        }
+
+        composable(Routes.MY_APPLICATIONS) {
+            MyApplicationsScreen(
+                viewModel = hiltViewModel<MyApplicationsViewModel>(),
                 onBack = { navController.popBackStack() },
                 onEventClick = { id -> navController.navigate(Routes.eventDetail(id)) },
             )
@@ -169,6 +186,14 @@ fun UtepNavHost(sessionStore: SessionStore) {
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
                 onNewEventClick = { navController.navigate(Routes.newEvent(clubId)) },
+                onManageEventClick = { id -> navController.navigate(Routes.manageEvent(id)) },
+            )
+        }
+
+        composable(Routes.MANAGE_EVENT) {
+            ManageEventApplicationsScreen(
+                viewModel = hiltViewModel<ManageEventApplicationsViewModel>(),
+                onBack = { navController.popBackStack() },
             )
         }
 

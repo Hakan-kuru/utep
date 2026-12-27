@@ -10,4 +10,7 @@ class ApplicationsRepository @Inject constructor(private val api: ApplicationsAp
 
     suspend fun withdraw(eventId: String): Result<ApplicationDto> =
         clubCall { api.withdraw(eventId) }
+
+    suspend fun listMine(): Result<List<MyApplicationDto>> =
+        clubCall { api.listMine() }
 }

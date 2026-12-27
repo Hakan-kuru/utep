@@ -1,5 +1,6 @@
 package com.hakankuru.utep_android.features.applications.data
 
+import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -11,4 +12,7 @@ interface ApplicationsApi {
 
     @POST("events/{eventId}/application/withdraw")
     suspend fun withdraw(@Path("eventId") eventId: String): ApplicationDto
+
+    @GET("me/applications")
+    suspend fun listMine(): List<MyApplicationDto>
 }

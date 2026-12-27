@@ -27,7 +27,7 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Events | tamam | liste ve detay (öğrenci); yönetici etkinlik oluşturma ve yayınlama; başvuru yok |
 | Clubs | tamam | kısmen (başvuru formu, yönettiğim kulüpler, üye yönetimi) |
 | Club Applications | tamam | başvuru formu ve admin onay listesi tamam |
-| Applications | tamam | etkinlik detayında başvur ve geri çek; başvurularım listesi yok |
+| Applications | tamam | başvur ve geri çek, başvurularım listesi, yönetici kararları (kabul, red, bekleme) |
 | Attendance | tamam | yok |
 | Admin | tamam | kısmen (kulüp başvuru onayı, doğrudan kulüp açma) |
 | Club Management | — | yok |
