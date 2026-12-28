@@ -7,9 +7,11 @@ import com.hakankuru.utep_android.core.network.createHttpClient
 import com.hakankuru.utep_android.core.network.createRetrofit
 import com.hakankuru.utep_android.features.admin.data.AdminApi
 import com.hakankuru.utep_android.features.auth.data.AuthApi
+import com.hakankuru.utep_android.features.auth.data.EmailVerificationApi
 import com.hakankuru.utep_android.features.clubs.data.ClubApplicationsApi
 import com.hakankuru.utep_android.features.clubs.data.ClubMembersApi
 import com.hakankuru.utep_android.features.applications.data.ApplicationsApi
+import com.hakankuru.utep_android.features.attendance.data.AttendanceApi
 import com.hakankuru.utep_android.features.applications.data.ManagerApplicationsApi
 import com.hakankuru.utep_android.features.events.data.EventsApi
 import com.hakankuru.utep_android.features.universities.data.UniversityApi
@@ -63,6 +65,11 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideEmailVerificationApi(@AuthedRetrofit retrofit: Retrofit): EmailVerificationApi =
+        retrofit.create(EmailVerificationApi::class.java)
+
+    @Provides
+    @Singleton
     fun provideUsersApi(@AuthedRetrofit retrofit: Retrofit): UsersApi =
         retrofit.create(UsersApi::class.java)
 
@@ -75,6 +82,11 @@ object NetworkModule {
     @Singleton
     fun provideClubMembersApi(@AuthedRetrofit retrofit: Retrofit): ClubMembersApi =
         retrofit.create(ClubMembersApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAttendanceApi(@AuthedRetrofit retrofit: Retrofit): AttendanceApi =
+        retrofit.create(AttendanceApi::class.java)
 
     @Provides
     @Singleton

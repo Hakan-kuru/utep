@@ -38,7 +38,7 @@ fun ManagedClubsScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Yönettiğim kulüpler", style = MaterialTheme.typography.headlineMedium)
+        Text("Kulüp paneli", style = MaterialTheme.typography.headlineMedium)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = viewModel::refresh, enabled = !state.isLoading) {

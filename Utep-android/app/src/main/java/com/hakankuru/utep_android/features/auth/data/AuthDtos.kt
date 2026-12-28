@@ -54,6 +54,8 @@ data class UserDto(
     val universityId: String,
     val departmentId: String,
     val createdAt: String,
+    // Doğrulanmamış hesapta null. Backend yalnızca doğrulanmış tarihi döner.
+    val emailVerifiedAt: String? = null,
 )
 
 @Serializable
@@ -61,3 +63,20 @@ enum class SystemRoleDto {
     @SerialName("USER") USER,
     @SerialName("ADMIN") ADMIN,
 }
+
+@Serializable
+data class VerifyEmailRequest(
+    val code: String,
+)
+
+@Serializable
+data class ForgotPasswordRequest(
+    val email: String,
+)
+
+@Serializable
+data class ResetPasswordRequest(
+    val email: String,
+    val code: String,
+    val newPassword: String,
+)

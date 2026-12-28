@@ -20,4 +20,10 @@ interface AuthApi {
 
     @POST("auth/logout")
     suspend fun logout(@Body request: RefreshRequest): Response<ResponseBody>
+
+    @POST("auth/password/forgot")
+    suspend fun forgotPassword(@Body request: ForgotPasswordRequest): Response<ResponseBody>
+
+    @POST("auth/password/reset")
+    suspend fun resetPassword(@Body request: ResetPasswordRequest): Response<ResponseBody>
 }

@@ -29,6 +29,7 @@ import com.hakankuru.utep_android.ui.components.SelectOption
 fun LoginScreen(
     viewModel: LoginViewModel,
     onRegisterClick: () -> Unit,
+    onForgotPasswordClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -84,6 +85,14 @@ fun LoginScreen(
             } else {
                 Text("Giriş yap")
             }
+        }
+
+        OutlinedButton(
+            onClick = onForgotPasswordClick,
+            enabled = !state.isLoading,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Şifremi unuttum")
         }
 
         OutlinedButton(

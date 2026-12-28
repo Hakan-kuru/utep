@@ -92,7 +92,7 @@ private fun ApplicantCard(
             Text("Durum: ${application.status.label()}", style = MaterialTheme.typography.bodyMedium)
 
             if (actions.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     actions.forEach { action ->
                         OutlinedButton(
                             enabled = !busy,

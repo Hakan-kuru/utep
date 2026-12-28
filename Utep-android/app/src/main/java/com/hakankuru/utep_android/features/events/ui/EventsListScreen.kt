@@ -26,7 +26,7 @@ import com.hakankuru.utep_android.features.events.data.formatEventDate
 @Composable
 fun EventsListScreen(
     viewModel: EventsListViewModel,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onEventClick: (eventId: String) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
@@ -42,7 +42,7 @@ fun EventsListScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = viewModel::refresh, enabled = !state.isLoading) { Text("Yenile") }
-            OutlinedButton(onClick = onBack) { Text("Geri dön") }
+            onBack?.let { back -> OutlinedButton(onClick = back) { Text("Geri dön") } }
         }
 
         state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
