@@ -62,4 +62,4 @@ Kurallar: şifre 8–72 karakter, en az bir harf ve bir rakam. Giriş başarıs�
 ## Açık noktalar
 
 - Öğrenci doğrulama yöntemi: kayıt yalnızca üniversite + öğrenci numarası ile yapılıyor. E-posta zorunluluğu kararlaştırıldı: **zorunlu değil**, herhangi bir e-posta kabul ediliyor.
-- Şifre sıfırlama akışı tanımlı değil.
+- Şifre sıfırlama (e-posta ile kod): kullanım senaryosu [use-case-05-password-reset.md](../use-cases/use-case-05-password-reset.md). E-posta zorunluluğu ve gönderim servisi kararı bekliyor.
