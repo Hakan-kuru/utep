@@ -31,3 +31,23 @@ const refreshSchema = z.object({
 export class RegisterDto extends createZodDto(registerSchema) {}
 export class LoginDto extends createZodDto(loginSchema) {}
 export class RefreshDto extends createZodDto(refreshSchema) {}
+
+const emailCode = z.string().regex(/^\d{6}$/, 'Code must be 6 digits');
+
+const verifyEmailConfirmSchema = z.object({
+  code: emailCode,
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.email(),
+});
+
+const resetPasswordSchema = z.object({
+  email: z.email(),
+  code: emailCode,
+  newPassword: password,
+});
+
+export class VerifyEmailConfirmDto extends createZodDto(verifyEmailConfirmSchema) {}
+export class ForgotPasswordDto extends createZodDto(forgotPasswordSchema) {}
+export class ResetPasswordDto extends createZodDto(resetPasswordSchema) {}

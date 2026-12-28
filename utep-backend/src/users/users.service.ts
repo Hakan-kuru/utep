@@ -7,6 +7,7 @@ export const publicUserSelect = {
   firstName: true,
   lastName: true,
   studentNumber: true,
+  emailVerifiedAt: true,
   systemRole: true,
   universityId: true,
   departmentId: true,
