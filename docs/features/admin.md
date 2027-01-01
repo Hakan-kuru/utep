@@ -39,7 +39,8 @@ Yetki: `JwtAuthGuard` + `RolesGuard` + `@Roles(ADMIN)`. Admin atamak için yaln�
 ## Mobil (Android)
 
 - Kulüp başvuru onayı: `features/admin` altında bekleyen başvuruların listesi, onayla ve reddet. Yalnızca `ADMIN` rolündeki kullanıcının ana ekranında görünür.
-- Henüz yok: askıya alma / yeniden etkinleştirme, devir onayı, üye atama, etkinlik iptali ve üniversite/fakülte/bölüm yönetimi.
+- Mobilde devir onayı/reddi var ("Başkanlık devirleri", yönetim paneli).
+- Henüz yok: askıya alma / yeniden etkinleştirme, admin üye atama, admin etkinlik iptali ve üniversite/fakülte/bölüm yönetimi.
 
 ## Gereksinim referansları
 

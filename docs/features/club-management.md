@@ -9,7 +9,8 @@ Mobil uygulamanın kulüp yöneticisi alanı. Backend'de bu adında bir modül y
 - Yönetilen kulüpleri listeler (rol ile birlikte).
 - Kulübün etkinliklerini listeler; yeni etkinlik oluşturur.
 - Etkinlik yönetimi: başvuruları kabul, bekleme, red; yoklamayı düzeltme; dönen QR kodu göstermek.
-- Planlanan: etkinlik düzenleme ve iptal; kulüp bilgisi düzenleme; başkanlık devri talebi; üye ekleme ve çıkarma.
+- Etkinlik iptali ve silme UC02 kurallarına göre uygulanır (bkz. docs/api-endpoints/UC02-creating-and-managing-an-event.md).
+- Planlanan: devir onayı için admin ekranı (admin.md).
 
 ## Planlanan ekranlar
 
@@ -34,8 +35,10 @@ Etkinlik listesinin üst çubuğundaki "Yönetim" bağlantısından ulaşılır.
 
 ## Durum
 
-- Mobil (Android): yönetilen kulüpler, etkinlik listesi ve etkinlik oluşturma/yayınlama tamam. Başvuru, yoklama, QR, düzenleme ve iptal yok.
-- Kapsam: yönetilen kulüpler, etkinlik oluşturma, başvuru ve yoklama yönetimi, QR, etkinlik düzenleme ve iptal, kulüp bilgisi, devir talebi, üye yönetimi
+- Mobil (Android): yönetilen kulüpler, üye yönetimi, etkinlik oluşturma/yayınlama, başvuru yönetimi, yoklama ve dönen QR, etkinlik iptali ve silme (UC02 kuralları, istemcide gizleme; sunucu ayrıca kontrol eder) tamam.
+- Etkinlik düzenleme (`PATCH /events/:id`): açıklama, konum (fiziksel), çevrim içi bağlantı (online), kontenjan, dört tarih ve başvuru türü. Başlamamış ve yayınlanmış etkinlikte açık; kontenjan başvuru başladıktan sonra yalnızca artırılabilir. Tarihler ve başvuru türü de düzenlenebilir; her biri UC02'deki kilit kurallarına göre (başvuru başladıktan sonra başvuru başlangıcı ve türü kilitlenir). Yalnızca değişen tarihler gönderilir.
+- Kulüp bilgisi düzenleme (`PATCH /clubs/:id`): ad ve açıklama; yalnızca başkan ve başkan yardımcısı, kulüp onaylı olmalı. Yönetilen kulüpler ekranındaki "Bilgileri düzenle".
+- Başkanlık devri (`presidency-transfers`): başkan ve başkan yardımcısı aday seçip talep eder; talep eden ya da başkan bekleyen talebi iptal eder. Talebin onayı/reddi admin tarafındadır ve Android admin ekranında henüz yok (bkz. admin.md).
 
 ## Açık noktalar
 

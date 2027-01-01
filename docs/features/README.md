@@ -28,7 +28,7 @@ Android tarafında her feature, uygulama modülü içinde kendi paketinde yer al
 | Clubs | tamam | kısmen (başvuru formu, yönettiğim kulüpler, üye yönetimi) |
 | Club Applications | tamam | başvuru formu ve admin onay listesi tamam |
 | Applications | tamam | başvur ve geri çek, başvurularım listesi, yönetici kararları (kabul, red, bekleme) |
-| Attendance | tamam | yok |
+| Attendance | tamam | öğrenci yoklama geçmişi ve QR tarama; yönetici dönen QR ve düzeltme (derlendi, cihazda test bekliyor) |
 | Admin | tamam | kısmen (kulüp başvuru onayı, doğrudan kulüp açma) |
 | Club Management | — | yok |
 

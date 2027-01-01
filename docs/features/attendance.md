@@ -30,10 +30,17 @@ Katılım kaydı: etkinlik başladığında oluşan yoklama kayıtları, QR ile 
 | POST | `/attendance/scan` | Öğrenci: QR tara |
 | PATCH | `/attendance/:attendanceId` | Yönetici: düzeltme |
 
-## Mobil
+## Mobil (Android)
 
-- Android (Kotlin) tarafında henüz yok. Hedef: öğrenci için QR tarama ve yoklama geçmişi; yönetici için dönen QR gösterimi ve yoklama düzeltme (`club-management` içinde).
-- Eski Expo ekranları (`ManageEventScreen`, `ScanScreen`) iptal edildi; yeniden yazılacak.
+- Kod: `features/attendance/` (`data/`: API, DTO, repository; `ui/`: ekranlar ve ViewModel'ler). QR yardımcıları `core/qr/QrCode.kt`.
+- Öğrenci (`MyAttendanceScreen`, Profil sekmesindeki "Yoklamalarım"): yoklama geçmişi ve "QR tara". Tarama Google kod tarayıcısıyla yapılır (`play-services-code-scanner`); kamera izni istenmez. Okutulan metin `POST /attendance/scan` ile gönderilir ve sonuç mesajı gösterilir.
+- Yönetici (`ManageEventAttendanceScreen`, Başvurular ekranındaki "Yoklama"): dönen QR (`GET /events/:id/attendance-qr`) 15 saniyede bir yenilenir ve ZXing ile çizilir; yoklama listesinde "Katıldı" / "Katılmadı" düzeltmesi (`PATCH /attendance/:id`).
+- Eski Expo ekranları iptal edildi.
+
+### Test durumu
+
+- Birim testleri (`AttendanceRepositoryTest`): scan isteği ve token, 400/409 hata eşlemesi, yönetici listesi.
+- Telefonda QR okutma ve dönen QR henüz denenmedi (sona bırakıldı). İlk taramada Google kod tarayıcı modülü indirilebilir.
 
 ## Gereksinim referansları
 
@@ -42,7 +49,7 @@ Katılım kaydı: etkinlik başladığında oluşan yoklama kayıtları, QR ile 
 ## Durum
 
 - Backend: tamam (geçmiş dahil)
-- Mobil (Android): yok
+- Mobil (Android): kodu yazıldı ve derleniyor; cihaz üstü test bekliyor
 
 ## Açık noktalar
 
