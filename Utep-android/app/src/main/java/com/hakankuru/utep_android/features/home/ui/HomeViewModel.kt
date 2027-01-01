@@ -30,7 +30,7 @@ class HomeViewModel @Inject constructor(
     sessionStore: SessionStore,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(HomeUiState(user = sessionStore.current()?.user))
+    private val _state = MutableStateFlow(HomeUiState(user = sessionStore.current()))
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
     init {

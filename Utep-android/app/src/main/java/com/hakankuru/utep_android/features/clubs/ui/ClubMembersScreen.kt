@@ -3,15 +3,9 @@ package com.hakankuru.utep_android.features.clubs.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -19,11 +13,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hakankuru.utep_android.features.clubs.data.ClubMemberDto
 import com.hakankuru.utep_android.features.clubs.data.ClubRoleDto
 import com.hakankuru.utep_android.features.clubs.data.MemberCandidateDto
+import com.hakankuru.utep_android.ui.components.AppCard
+import com.hakankuru.utep_android.ui.components.BannerTone
+import com.hakankuru.utep_android.ui.components.ChipTone
+import com.hakankuru.utep_android.ui.components.EmptyState
+import com.hakankuru.utep_android.ui.components.LoadingBlock
+import com.hakankuru.utep_android.ui.components.MessageBanner
+import com.hakankuru.utep_android.ui.components.SectionTitle
+import com.hakankuru.utep_android.ui.components.StatusChip
+import com.hakankuru.utep_android.ui.components.UtepScreen
+import com.hakankuru.utep_android.ui.theme.Spacing
 
 @Composable
 fun ClubMembersScreen(
@@ -33,26 +38,13 @@ fun ClubMembersScreen(
     val state by viewModel.state.collectAsState()
     val canManage = canManageMembers(viewModel.myRole)
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text("Kulüp üyeleri", style = MaterialTheme.typography.headlineMedium)
-            OutlinedButton(onClick = onBack) { Text("Geri dön") }
-        }
-
-        state.infoMessage?.let { info -> item { Text(info, style = MaterialTheme.typography.bodyMedium) } }
-        state.errorMessage?.let { error ->
-            item { Text(error, color = MaterialTheme.colorScheme.error) }
-        }
+    UtepScreen(title = "Kulüp üyeleri", subtitle = "${state.members.size} üye", onBack = onBack) {
+        state.infoMessage?.let { MessageBanner(it, BannerTone.SUCCESS) }
+        state.errorMessage?.let { MessageBanner(it, BannerTone.ERROR) }
 
         if (canManage) {
-            item {
-                Text("Üye ekle", style = MaterialTheme.typography.titleMedium)
+            SectionTitle("Üye ekle")
+            AppCard {
                 OutlinedTextField(
                     value = state.query,
                     onValueChange = viewModel::onQueryChanged,
@@ -64,12 +56,11 @@ fun ClubMembersScreen(
                 Button(
                     onClick = viewModel::search,
                     enabled = !state.busy && !state.isLoading,
-                    modifier = Modifier.padding(top = 8.dp),
-                ) {
-                    Text("Ara")
-                }
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) { Text("Ara") }
             }
-            items(state.candidates, key = { "candidate-${it.id}" }) { candidate ->
+
+            state.candidates.forEach { candidate ->
                 CandidateCard(
                     candidate = candidate,
                     actions = assignableRoles(viewModel.myRole, candidate),
@@ -79,12 +70,12 @@ fun ClubMembersScreen(
             }
         }
 
-        item {
-            if (state.isLoading && state.members.isEmpty()) CircularProgressIndicator()
-            Text("Mevcut üyeler", style = MaterialTheme.typography.titleMedium)
+        SectionTitle("Mevcut üyeler")
+        if (state.isLoading && state.members.isEmpty()) LoadingBlock()
+        if (!state.isLoading && state.members.isEmpty() && state.errorMessage == null) {
+            EmptyState(title = "Henüz üye yok")
         }
-
-        items(state.members, key = { "member-${it.id}" }) { member ->
+        state.members.forEach { member ->
             MemberCard(
                 member = member,
                 canRemove = canManage && canRemove(viewModel.myRole, member.role),
@@ -102,20 +93,22 @@ private fun CandidateCard(
     enabled: Boolean,
     onAssign: (ClubRoleDto) -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("${candidate.firstName} ${candidate.lastName}", style = MaterialTheme.typography.titleMedium)
-            candidate.studentNumber?.let { Text("Öğrenci no: $it", style = MaterialTheme.typography.bodySmall) }
-            Text(
-                candidate.clubRole?.let { "Mevcut rol: ${it.label()}" } ?: "Bu kulüpte üye değil",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("${candidate.firstName} ${candidate.lastName}", style = MaterialTheme.typography.titleSmall)
+                candidate.studentNumber?.let {
+                    Text("No $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            candidate.clubRole?.let { StatusChip(it.label(), it.tone()) }
+                ?: StatusChip("Üye değil", ChipTone.NEUTRAL)
+        }
+        if (actions.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 actions.forEach { role ->
                     OutlinedButton(onClick = { onAssign(role) }, enabled = enabled) {
-                        Text(
-                            if (role == ClubRoleDto.VICE_PRESIDENT) "Başkan yardımcısı yap" else "Yönetici yap",
-                        )
+                        Text(if (role == ClubRoleDto.VICE_PRESIDENT) "Yardımcı yap" else "Yönetici yap")
                     }
                 }
             }
@@ -130,14 +123,14 @@ private fun MemberCard(
     enabled: Boolean,
     onRemove: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("${member.user.firstName} ${member.user.lastName}", style = MaterialTheme.typography.titleMedium)
-            Text(member.role.label(), style = MaterialTheme.typography.bodyMedium)
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("${member.user.firstName} ${member.user.lastName}", style = MaterialTheme.typography.titleSmall)
+                StatusChip(member.role.label(), member.role.tone())
+            }
             if (canRemove) {
-                OutlinedButton(onClick = onRemove, enabled = enabled) {
-                    Text("Çıkar")
-                }
+                OutlinedButton(onClick = onRemove, enabled = enabled) { Text("Çıkar") }
             }
         }
     }
@@ -147,4 +140,10 @@ private fun ClubRoleDto.label(): String = when (this) {
     ClubRoleDto.PRESIDENT -> "Başkan"
     ClubRoleDto.VICE_PRESIDENT -> "Başkan yardımcısı"
     ClubRoleDto.MANAGER -> "Yönetici"
+}
+
+private fun ClubRoleDto.tone(): ChipTone = when (this) {
+    ClubRoleDto.PRESIDENT -> ChipTone.PRIMARY
+    ClubRoleDto.VICE_PRESIDENT -> ChipTone.SUCCESS
+    ClubRoleDto.MANAGER -> ChipTone.NEUTRAL
 }

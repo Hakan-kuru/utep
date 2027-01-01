@@ -2,14 +2,10 @@ package com.hakankuru.utep_android.features.events.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -24,6 +20,14 @@ import com.hakankuru.utep_android.features.events.data.EventDto
 import com.hakankuru.utep_android.features.events.data.EventTypeDto
 import com.hakankuru.utep_android.features.events.data.MyAttendanceStatusDto
 import com.hakankuru.utep_android.features.events.data.formatEventDate
+import com.hakankuru.utep_android.ui.components.AppCard
+import com.hakankuru.utep_android.ui.components.BannerTone
+import com.hakankuru.utep_android.ui.components.ChipTone
+import com.hakankuru.utep_android.ui.components.LoadingBlock
+import com.hakankuru.utep_android.ui.components.MessageBanner
+import com.hakankuru.utep_android.ui.components.StatusChip
+import com.hakankuru.utep_android.ui.components.UtepScreen
+import com.hakankuru.utep_android.ui.theme.Spacing
 import java.time.Instant
 
 @Composable
@@ -33,18 +37,12 @@ fun EventDetailScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding()
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    UtepScreen(
+        title = state.event?.name ?: "Etkinlik",
+        onBack = onBack,
     ) {
-        OutlinedButton(onClick = onBack) { Text("Geri dön") }
-
-        if (state.isLoading && state.event == null) CircularProgressIndicator()
-        state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (state.isLoading && state.event == null) LoadingBlock()
+        state.errorMessage?.let { MessageBanner(it, BannerTone.ERROR) }
 
         state.event?.let { event ->
             EventContent(event)
@@ -61,31 +59,55 @@ fun EventDetailScreen(
 
 @Composable
 private fun EventContent(event: EventDto) {
-    Text(event.name, style = MaterialTheme.typography.headlineMedium)
-    event.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-
-    Text("Başlangıç: ${formatEventDate(event.startAt)}", style = MaterialTheme.typography.bodyMedium)
-    Text("Bitiş: ${formatEventDate(event.endAt)}", style = MaterialTheme.typography.bodyMedium)
-
-    when (event.eventType) {
-        EventTypeDto.PHYSICAL -> Text("Konum: ${event.location ?: "belirtilmedi"}", style = MaterialTheme.typography.bodyMedium)
-        EventTypeDto.ONLINE -> Text("Çevrim içi etkinlik", style = MaterialTheme.typography.bodyMedium)
+    AppCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            StatusChip(
+                text = when (event.eventType) {
+                    EventTypeDto.PHYSICAL -> "Fiziksel"
+                    EventTypeDto.ONLINE -> "Çevrim içi"
+                },
+                tone = ChipTone.PRIMARY,
+            )
+            event.capacity?.let { StatusChip("Kontenjan $it", ChipTone.NEUTRAL) }
+        }
+        event.description?.let {
+            Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
     }
-    // Bağlantı yalnızca kabul edilmiş öğrencilere ve yöneticilere gelir.
-    event.onlineLink?.let { Text("Bağlantı: $it", style = MaterialTheme.typography.bodyMedium) }
 
-    Text(
-        "Başvuru: ${formatEventDate(event.applicationStartAt)} - ${formatEventDate(event.applicationEndAt)}",
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(
-        when (event.applicationType) {
-            ApplicationTypeDto.PUBLIC -> "Başvurular anında kabul edilir"
-            ApplicationTypeDto.APPROVAL_REQUIRED -> "Başvurular yönetici onayıyla kesinleşir"
-        },
-        style = MaterialTheme.typography.bodySmall,
-    )
-    event.capacity?.let { Text("Kontenjan: $it", style = MaterialTheme.typography.bodySmall) }
+    AppCard {
+        InfoRow("Başlangıç", formatEventDate(event.startAt))
+        InfoRow("Bitiş", formatEventDate(event.endAt))
+        InfoRow(
+            "Konum",
+            when (event.eventType) {
+                EventTypeDto.PHYSICAL -> event.location ?: "Belirtilmedi"
+                EventTypeDto.ONLINE -> "Çevrim içi"
+            },
+        )
+        // Bağlantı yalnızca kabul edilmiş öğrencilere ve yöneticilere gelir.
+        event.onlineLink?.let { InfoRow("Bağlantı", it) }
+    }
+
+    AppCard {
+        InfoRow("Başvuru", "${formatEventDate(event.applicationStartAt)} - ${formatEventDate(event.applicationEndAt)}")
+        Text(
+            when (event.applicationType) {
+                ApplicationTypeDto.PUBLIC -> "Başvurular anında kabul edilir."
+                ApplicationTypeDto.APPROVAL_REQUIRED -> "Başvurular yönetici onayıyla kesinleşir."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 @Composable
@@ -99,31 +121,41 @@ private fun ApplicationSection(
     // Kararı sunucu verir; burada yalnızca gereksiz denemeler gizlenir.
     val action = event.applyAction(Instant.now())
 
-    event.applicationStatus?.let {
-        Text("Başvurunuz: ${it.label()}", style = MaterialTheme.typography.bodyMedium)
-    }
-    event.attendanceStatus?.let {
-        Text("Yoklama: ${it.label()}", style = MaterialTheme.typography.bodyMedium)
-    }
+    AppCard {
+        event.applicationStatus?.let {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Text("Başvurunuz", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                StatusChip(it.label(), ChipTone.PRIMARY)
+            }
+        }
+        event.attendanceStatus?.let {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Text("Yoklama", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                StatusChip(
+                    it.label(),
+                    if (it == MyAttendanceStatusDto.ATTENDED) ChipTone.SUCCESS else ChipTone.WARNING,
+                )
+            }
+        }
 
-    when (action) {
-        ApplyAction.APPLY -> Button(
-            onClick = onApply,
-            enabled = !isActing,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Etkinliğe başvur") }
-        ApplyAction.WITHDRAW -> OutlinedButton(
-            onClick = onWithdraw,
-            enabled = !isActing,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Başvuruyu geri çek") }
-        ApplyAction.NONE -> Unit
-    }
+        when (action) {
+            ApplyAction.APPLY -> Button(
+                onClick = onApply,
+                enabled = !isActing,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("Etkinliğe başvur") }
+            ApplyAction.WITHDRAW -> OutlinedButton(
+                onClick = onWithdraw,
+                enabled = !isActing,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("Başvuruyu geri çek") }
+            ApplyAction.NONE -> Unit
+        }
 
-    if (isActing) CircularProgressIndicator()
-    actionMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (isActing) LoadingBlock()
+        actionMessage?.let { MessageBanner(it, BannerTone.ERROR) }
+    }
 }
-
 
 private fun MyAttendanceStatusDto.label(): String = when (this) {
     MyAttendanceStatusDto.ATTENDED -> "katıldı"

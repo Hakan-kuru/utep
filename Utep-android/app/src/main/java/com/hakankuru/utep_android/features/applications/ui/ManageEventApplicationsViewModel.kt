@@ -23,6 +23,8 @@ data class ManageEventApplicationsUiState(
     val errorMessage: String? = null,
     val actingOn: String? = null,
     val actionMessage: String? = null,
+    // Etkinlik silinince true olur; ekran geri döner.
+    val deleted: Boolean = false,
 )
 
 @HiltViewModel
@@ -48,6 +50,34 @@ class ManageEventApplicationsViewModel @Inject constructor(
     fun reject(applicationId: String) = decide(applicationId) { applications.reject(applicationId) }
 
     fun waitlist(applicationId: String) = decide(applicationId) { applications.waitlist(applicationId) }
+
+    // Yalnızca UC02 kuralına uygunsa ekranda gösterilir; sunucu yine kontrol eder.
+    fun cancelEvent() = eventAction { events.cancel(eventId) }
+
+    fun deleteEvent() = eventAction { events.delete(eventId).onSuccess { _state.update { it.copy(deleted = true) } } }
+
+    private fun eventAction(call: suspend () -> Result<*>) {
+        if (_state.value.actingOn != null) return
+        viewModelScope.launch {
+            _state.update { it.copy(actingOn = eventId, actionMessage = null) }
+            call()
+                .onSuccess {
+                    _state.update { it.copy(actingOn = null) }
+                    if (!_state.value.deleted) load()
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(actingOn = null, actionMessage = error.toEventActionMessage()) }
+                }
+        }
+    }
+
+    private fun Throwable.toEventActionMessage(): String = when (this) {
+        is ClubError.Forbidden -> "Bu etkinlik için yetkiniz yok"
+        // Başlamış etkinlik ya da başvurusu olan etkinlik silinemez.
+        is ClubError.Conflict -> "Bu işlem şu an yapılamaz. Etkinlik başlamış ya da başvuru kaydı olabilir"
+        is ClubError.Network -> "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin"
+        else -> "İşlem tamamlanamadı. Lütfen tekrar deneyin"
+    }
 
     private fun decide(applicationId: String, call: suspend () -> Result<*>) {
         if (_state.value.actingOn != null) return

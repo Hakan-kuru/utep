@@ -20,3 +20,18 @@ internal fun availableManagerActions(
 
 internal fun isWaitlistAllowed(applicationType: ApplicationTypeDto, capacity: Int?): Boolean =
     applicationType == ApplicationTypeDto.APPROVAL_REQUIRED && capacity != null
+
+// Yönetici ekranındaki sekmeler. İptal edilen (WITHDRAWN) başvurular "Red" sekmesinde gösterilir.
+enum class ApplicationGroup(val label: String) {
+    PENDING("Bekleyen"),
+    ACCEPTED("Kabul"),
+    WAITLISTED("Bekleme"),
+    REJECTED("Red"),
+}
+
+internal fun MyApplicationStatusDto.group(): ApplicationGroup = when (this) {
+    MyApplicationStatusDto.PENDING -> ApplicationGroup.PENDING
+    MyApplicationStatusDto.ACCEPTED -> ApplicationGroup.ACCEPTED
+    MyApplicationStatusDto.WAITLISTED -> ApplicationGroup.WAITLISTED
+    MyApplicationStatusDto.REJECTED, MyApplicationStatusDto.WITHDRAWN -> ApplicationGroup.REJECTED
+}

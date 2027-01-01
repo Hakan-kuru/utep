@@ -19,6 +19,15 @@ interface AdminApi {
     @POST("admin/club-applications/{applicationId}/reject")
     suspend fun rejectClubApplication(@Path("applicationId") applicationId: String): ClubApplicationDecisionDto
 
+    @GET("admin/presidency-transfers")
+    suspend fun listPresidencyTransfers(): List<AdminPresidencyTransferDto>
+
+    @POST("admin/presidency-transfers/{transferId}/approve")
+    suspend fun approvePresidencyTransfer(@Path("transferId") transferId: String): com.hakankuru.utep_android.features.clubs.data.PresidencyTransferDto
+
+    @POST("admin/presidency-transfers/{transferId}/reject")
+    suspend fun rejectPresidencyTransfer(@Path("transferId") transferId: String): com.hakankuru.utep_android.features.clubs.data.PresidencyTransferDto
+
     @GET("admin/users")
     suspend fun searchUsers(@Query("q") query: String): List<AdminUserDto>
 

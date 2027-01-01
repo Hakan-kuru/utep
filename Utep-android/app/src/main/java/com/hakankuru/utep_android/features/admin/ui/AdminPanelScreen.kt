@@ -20,6 +20,7 @@ fun AdminPanelScreen(
     onBack: () -> Unit,
     onClubApprovalsClick: () -> Unit,
     onCreateClubClick: () -> Unit,
+    onPresidencyClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -31,6 +32,9 @@ fun AdminPanelScreen(
         Text("Yönetim paneli", style = MaterialTheme.typography.headlineMedium)
         Button(onClick = onClubApprovalsClick, modifier = Modifier.fillMaxWidth()) {
             Text("Kulüp başvurularını yönet")
+        }
+        OutlinedButton(onClick = onPresidencyClick, modifier = Modifier.fillMaxWidth()) {
+            Text("Başkanlık devirleri")
         }
         OutlinedButton(onClick = onCreateClubClick, modifier = Modifier.fillMaxWidth()) {
             Text("Kulüp aç")

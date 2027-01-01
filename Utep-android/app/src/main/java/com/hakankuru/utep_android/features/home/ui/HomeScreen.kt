@@ -1,32 +1,46 @@
 package com.hakankuru.utep_android.features.home.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hakankuru.utep_android.features.applications.ui.MyApplicationsScreen
 import com.hakankuru.utep_android.features.auth.data.SystemRoleDto
 import com.hakankuru.utep_android.features.events.ui.EventsListScreen
+import com.hakankuru.utep_android.ui.components.AppCard
+import com.hakankuru.utep_android.ui.components.BannerTone
+import com.hakankuru.utep_android.ui.components.MessageBanner
+import com.hakankuru.utep_android.ui.components.SectionTitle
+import com.hakankuru.utep_android.ui.components.StatusChip
+import com.hakankuru.utep_android.ui.components.ChipTone
+import com.hakankuru.utep_android.ui.components.UtepScreen
+import com.hakankuru.utep_android.ui.components.ActionRow
+
+import com.hakankuru.utep_android.ui.theme.Spacing
 
 // Giriş yapmış kullanıcının ana alanı: alt sekmeler. Kulüp ve yönetim panelleri profilden açılan bağımsız ekranlardır.
 enum class MainTab(val label: String) {
@@ -43,6 +57,7 @@ fun HomeScreen(
     onClubPanelClick: () -> Unit,
     onAdminPanelClick: () -> Unit,
     onVerifyEmailClick: () -> Unit,
+    onAttendanceClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     var tab by rememberSaveable { mutableStateOf(MainTab.EVENTS) }
@@ -55,7 +70,7 @@ fun HomeScreen(
                         selected = tab == item,
                         onClick = { tab = item },
                         icon = {},
-                        label = { Text(item.label) },
+                        label = { Text(item.label, style = MaterialTheme.typography.labelMedium) },
                     )
                 }
             }
@@ -77,6 +92,7 @@ fun HomeScreen(
                     onClubPanelClick = onClubPanelClick,
                     onAdminPanelClick = onAdminPanelClick,
                     onVerifyEmailClick = onVerifyEmailClick,
+                    onAttendanceClick = onAttendanceClick,
                     onSignOut = viewModel::signOut,
                     onRefresh = viewModel::refresh,
                 )
@@ -92,6 +108,7 @@ private fun ProfileTab(
     onClubPanelClick: () -> Unit,
     onAdminPanelClick: () -> Unit,
     onVerifyEmailClick: () -> Unit,
+    onAttendanceClick: () -> Unit,
     onSignOut: () -> Unit,
     onRefresh: () -> Unit,
 ) {
@@ -101,49 +118,75 @@ private fun ProfileTab(
         hasManagedClubs = state.hasManagedClubs,
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Profil", style = MaterialTheme.typography.headlineMedium)
+    UtepScreen(title = "Profil", subtitle = "Hesabınız ve kısayollarınız") {
         if (user != null) {
-            Text("${user.firstName} ${user.lastName}", style = MaterialTheme.typography.titleLarge)
-            Text(user.email, style = MaterialTheme.typography.bodyMedium)
-            Text("Öğrenci no: ${user.studentNumber}", style = MaterialTheme.typography.bodyMedium)
-            if (user.emailVerifiedAt != null) {
-                Text("E-posta doğrulandı", style = MaterialTheme.typography.bodyMedium)
-            } else {
-                Text("E-posta doğrulanmadı", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = onVerifyEmailClick, modifier = Modifier.fillMaxWidth()) {
-                    Text("E-postayı doğrula")
+            AppCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "${user.firstName.firstOrNull() ?: ' '}${user.lastName.firstOrNull() ?: ' '}".trim(),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.padding(start = Spacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text("${user.firstName} ${user.lastName}", style = MaterialTheme.typography.titleLarge)
+                        Text(user.email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    StatusChip("Öğrenci no ${user.studentNumber}", ChipTone.NEUTRAL)
+                    if (user.emailVerifiedAt != null) {
+                        StatusChip("E-posta doğrulandı", ChipTone.SUCCESS)
+                    } else {
+                        StatusChip("E-posta doğrulanmadı", ChipTone.WARNING)
+                    }
+                }
+                if (user.emailVerifiedAt == null) {
+                    ActionRow(
+                        title = "E-postanızı doğrulayın",
+                        subtitle = "Doğrulama bağlantısını e-postanıza gönderebiliriz.",
+                        onClick = onVerifyEmailClick,
+                    )
                 }
             }
         }
-        state.errorMessage?.let { message ->
-            Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+
+        state.errorMessage?.let { MessageBanner(it, BannerTone.ERROR) }
+
+        SectionTitle("Etkinliklerim")
+        AppCard {
+            ActionRow(title = "Yoklamalarım", subtitle = "Katıldığınız etkinlikler ve QR ile yoklama", onClick = onAttendanceClick)
         }
 
-        Button(onClick = onApplyClubClick, modifier = Modifier.fillMaxWidth()) {
-            Text("Kulüp başvurusu yap")
-        }
-        if (access.showClubPanel) {
-            OutlinedButton(onClick = onClubPanelClick, modifier = Modifier.fillMaxWidth()) {
-                Text("Kulüp paneli")
+        SectionTitle("Kulüp")
+        AppCard {
+            ActionRow(title = "Kulüp başvurusu yap", subtitle = "Yeni bir kulüp kurmak için başvurun", onClick = onApplyClubClick)
+            if (access.showClubPanel) {
+                ActionRow(title = "Kulüp paneli", subtitle = "Yönettiğiniz kulüpler ve etkinlikler", onClick = onClubPanelClick)
             }
         }
+
         if (access.showAdminPanel) {
-            OutlinedButton(onClick = onAdminPanelClick, modifier = Modifier.fillMaxWidth()) {
-                Text("Yönetim paneli")
+            SectionTitle("Yönetim")
+            AppCard {
+                ActionRow(title = "Yönetim paneli", subtitle = "Kulüp onayları ve başkanlık devirleri", onClick = onAdminPanelClick)
             }
         }
-        OutlinedButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
-            Text("Bilgileri yenile")
-        }
-        OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) {
-            Text("Çıkış yap")
+
+        SectionTitle("Hesap")
+        AppCard {
+            ActionRow(title = "Bilgileri yenile", subtitle = "Profil ve yetkilerinizi sunucudan alın", onClick = onRefresh)
+            ActionRow(title = "Çıkış yap", subtitle = null, onClick = onSignOut, destructive = true)
         }
     }
 }

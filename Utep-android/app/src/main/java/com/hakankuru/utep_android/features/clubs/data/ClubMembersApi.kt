@@ -2,6 +2,7 @@ package com.hakankuru.utep_android.features.clubs.data
 
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.PATCH
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -21,6 +22,12 @@ interface ClubMembersApi {
         @Path("clubId") clubId: String,
         @Query("q") query: String,
     ): List<MemberCandidateDto>
+
+    @PATCH("clubs/{clubId}")
+    suspend fun updateInfo(
+        @Path("clubId") clubId: String,
+        @Body request: UpdateClubRequest,
+    ): ClubInfoDto
 
     // Yanıt gövdesi kullanılmaz: liste yeniden yüklenir.
     @POST("clubs/{clubId}/members")

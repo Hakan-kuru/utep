@@ -16,4 +16,13 @@ class EventsRepository @Inject constructor(private val api: EventsApi) {
 
     suspend fun create(clubId: String, request: CreateEventRequest): Result<EventDto> =
         clubCall { api.create(clubId, request) }
+
+    suspend fun update(eventId: String, request: UpdateEventRequest): Result<EventDto> =
+        clubCall { api.update(eventId, request) }
+
+    suspend fun cancel(eventId: String): Result<EventDto> =
+        clubCall { api.cancel(eventId) }
+
+    suspend fun delete(eventId: String): Result<Unit> =
+        clubCall { api.delete(eventId) }
 }
