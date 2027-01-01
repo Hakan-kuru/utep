@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common';
-import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import {
@@ -8,6 +7,7 @@ import {
   SystemRole,
 } from '../generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { fakeToken } from './firebase-fake';
 
 export const PASSWORD = 'secret123';
 export const HOUR = 3_600_000;
@@ -22,6 +22,8 @@ export interface TestUser {
   id: string;
   studentNumber: string;
   universityId: string;
+  email: string;
+  firebaseUid: string;
 }
 
 // Everything a test file creates lives under one university whose name starts with `tag`.
@@ -43,12 +45,12 @@ export async function createUser(
   key: string,
   systemRole: SystemRole = SystemRole.USER,
 ): Promise<TestUser> {
-  const passwordHash = await bcrypt.hash(PASSWORD, 4);
   const studentNumber = `${tag}-${key}`;
+  const firebaseUid = `${tag}-${key}-uid`;
   const user = await prisma.user.create({
     data: {
       email: `${tag}-${key}@example.com`,
-      passwordHash,
+      firebaseUid,
       firstName: key,
       lastName: 'Test',
       studentNumber,
@@ -57,19 +59,12 @@ export async function createUser(
       systemRole,
     },
   });
-  return { id: user.id, studentNumber, universityId: seed.universityId };
+  return { id: user.id, studentNumber, universityId: seed.universityId, email: user.email, firebaseUid };
 }
 
-export async function loginAs(app: INestApplication<App>, user: TestUser): Promise<string> {
-  const res = await request(app.getHttpServer())
-    .post('/auth/login')
-    .send({
-      universityId: user.universityId,
-      studentNumber: user.studentNumber,
-      password: PASSWORD,
-    })
-    .expect(200);
-  return res.body.accessToken as string;
+// Firebase sahte token: test kullanıcısının uid'si ve e-postasıyla.
+export async function loginAs(_app: INestApplication<App>, user: TestUser): Promise<string> {
+  return fakeToken(user.firebaseUid, user.email);
 }
 
 export async function seedClub(

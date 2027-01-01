@@ -6,7 +6,7 @@ import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { AppModule } from './app.module';
 
 // Fail fast on missing secrets instead of at the first request that needs them.
-const REQUIRED_ENV = ['DATABASE_URL', 'JWT_ACCESS_SECRET', 'QR_SECRET'];
+const REQUIRED_ENV = ['DATABASE_URL', 'FIREBASE_SERVICE_ACCOUNT_PATH', 'QR_SECRET'];
 
 async function bootstrap() {
   const missing = REQUIRED_ENV.filter((name) => !process.env[name]);

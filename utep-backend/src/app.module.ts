@@ -13,6 +13,7 @@ import { ClubApplicationsModule } from './club-applications/club-applications.mo
 import { ApplicationsModule } from './applications/applications.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { EventsModule } from './events/events.module';
+import { FirebaseModule } from './firebase/firebase.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { EventsModule } from './events/events.module';
     ApplicationsModule,
     AttendanceModule,
     EventsModule,
+    FirebaseModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

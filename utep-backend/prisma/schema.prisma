@@ -16,9 +16,9 @@ model User {
   firstName     String
   lastName      String
   studentNumber String?
-  passwordHash  String
   systemRole    SystemRole @default(USER)
   emailVerifiedAt DateTime?
+  firebaseUid     String?   @unique
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
@@ -31,54 +31,21 @@ model User {
   clubApplicationsSubmitted   ClubApplication[] @relation("ClubApplicant")
   clubApplicationsRepresented ClubApplication[] @relation("ClubApplicationRepresentative")
   follows          Follow[]
-  refreshTokens    RefreshToken[]
   presidencyRequests   PresidencyTransfer[] @relation("PresidencyRequester")
   presidencyCandidacies PresidencyTransfer[] @relation("PresidencyCandidate")
   presidencyDecisions  PresidencyTransfer[] @relation("PresidencyDecider")
-  emailCodes       EmailCode[]
 
   @@unique([universityId, studentNumber])
   @@index([departmentId])
 }
 
-enum EmailCodePurpose {
-  VERIFY_EMAIL
-  RESET_PASSWORD
-}
 
-// Tek kullanımlık e-posta kodu. Kod düz metin tutulmaz; yalnızca hash'i saklanır.
-model EmailCode {
-  id         String           @id @default(uuid())
-  userId     String
-  purpose    EmailCodePurpose
-  codeHash   String
-  attempts   Int              @default(0)
-  expiresAt  DateTime
-  consumedAt DateTime?
-  createdAt  DateTime         @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, purpose])
-}
 
 enum SystemRole {
   USER
   ADMIN
 }
 
-model RefreshToken {
-  id        String    @id @default(uuid())
-  userId    String
-  tokenHash String    @unique
-  expiresAt DateTime
-  revokedAt DateTime?
-  createdAt DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
 
 model University {
   id        String   @id @default(uuid())
