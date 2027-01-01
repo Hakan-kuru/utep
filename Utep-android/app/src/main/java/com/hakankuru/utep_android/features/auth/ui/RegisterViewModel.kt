@@ -2,10 +2,10 @@ package com.hakankuru.utep_android.features.auth.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hakankuru.utep_android.core.session.SessionStore
+import com.hakankuru.utep_android.core.session.SessionManager
 import com.hakankuru.utep_android.features.auth.data.AuthError
 import com.hakankuru.utep_android.features.auth.data.AuthRepository
-import com.hakankuru.utep_android.features.auth.data.RegisterRequest
+import com.hakankuru.utep_android.features.auth.data.CreateProfileRequest
 import com.hakankuru.utep_android.features.universities.data.FacultyDto
 import com.hakankuru.utep_android.features.universities.data.UniversityRepository
 import com.hakankuru.utep_android.features.universities.data.UniversitySummaryDto
@@ -40,7 +40,7 @@ data class RegisterUiState(
 class RegisterViewModel @Inject constructor(
     private val repository: AuthRepository,
     private val universityRepository: UniversityRepository,
-    private val sessionStore: SessionStore,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RegisterUiState())
@@ -89,20 +89,20 @@ class RegisterViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, errorMessage = null, fieldErrors = emptyMap()) }
         viewModelScope.launch {
             val result = repository.register(
-                RegisterRequest(
-                    email = current.email.trim().lowercase(),
-                    password = current.password,
+                email = current.email.trim().lowercase(),
+                password = current.password,
+                profile = CreateProfileRequest(
+                    universityId = current.universityId,
+                    departmentId = current.departmentId,
                     firstName = current.firstName.trim(),
                     lastName = current.lastName.trim(),
                     studentNumber = current.studentNumber.trim(),
-                    universityId = current.universityId,
-                    departmentId = current.departmentId,
-                )
+                ),
             )
             result
-                .onSuccess { session ->
+                .onSuccess { user ->
                     _state.update { it.copy(isLoading = false) }
-                    sessionStore.save(session)
+                    sessionManager.adopt(user)
                 }
                 .onFailure { error ->
                     _state.update { it.copy(isLoading = false, errorMessage = error.toRegisterMessage()) }

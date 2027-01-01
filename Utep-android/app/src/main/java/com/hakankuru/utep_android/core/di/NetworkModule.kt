@@ -2,14 +2,12 @@ package com.hakankuru.utep_android.core.di
 
 import com.hakankuru.utep_android.BuildConfig
 import com.hakankuru.utep_android.core.network.AuthInterceptor
-import com.hakankuru.utep_android.core.network.TokenAuthenticator
 import com.hakankuru.utep_android.core.network.createHttpClient
 import com.hakankuru.utep_android.core.network.createRetrofit
 import com.hakankuru.utep_android.features.admin.data.AdminApi
-import com.hakankuru.utep_android.features.auth.data.AuthApi
-import com.hakankuru.utep_android.features.auth.data.EmailVerificationApi
 import com.hakankuru.utep_android.features.clubs.data.ClubApplicationsApi
 import com.hakankuru.utep_android.features.clubs.data.ClubMembersApi
+import com.hakankuru.utep_android.features.clubs.data.PresidencyApi
 import com.hakankuru.utep_android.features.applications.data.ApplicationsApi
 import com.hakankuru.utep_android.features.attendance.data.AttendanceApi
 import com.hakankuru.utep_android.features.applications.data.ManagerApplicationsApi
@@ -44,29 +42,17 @@ object NetworkModule {
     fun provideAuthedRetrofit(
         json: Json,
         authInterceptor: AuthInterceptor,
-        tokenAuthenticator: TokenAuthenticator,
     ): Retrofit {
         val client = createHttpClient().newBuilder()
             .addInterceptor(authInterceptor)
-            .authenticator(tokenAuthenticator)
             .build()
         return createRetrofit(BuildConfig.API_BASE_URL, client, json)
     }
 
     @Provides
     @Singleton
-    fun provideAuthApi(@PublicRetrofit retrofit: Retrofit): AuthApi =
-        retrofit.create(AuthApi::class.java)
-
-    @Provides
-    @Singleton
     fun provideUniversityApi(@PublicRetrofit retrofit: Retrofit): UniversityApi =
         retrofit.create(UniversityApi::class.java)
-
-    @Provides
-    @Singleton
-    fun provideEmailVerificationApi(@AuthedRetrofit retrofit: Retrofit): EmailVerificationApi =
-        retrofit.create(EmailVerificationApi::class.java)
 
     @Provides
     @Singleton
@@ -92,6 +78,11 @@ object NetworkModule {
     @Singleton
     fun provideManagerApplicationsApi(@AuthedRetrofit retrofit: Retrofit): ManagerApplicationsApi =
         retrofit.create(ManagerApplicationsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun providePresidencyApi(@AuthedRetrofit retrofit: Retrofit): PresidencyApi =
+        retrofit.create(PresidencyApi::class.java)
 
     @Provides
     @Singleton

@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.hakankuru.utep_android.core.session.SessionManager
 import com.hakankuru.utep_android.core.session.SessionStore
 import com.hakankuru.utep_android.ui.navigation.UtepNavHost
 import com.hakankuru.utep_android.ui.theme.UtepandroidTheme
@@ -19,13 +20,16 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var sessionStore: SessionStore
 
+    @Inject
+    lateinit var sessionManager: SessionManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             UtepandroidTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    UtepNavHost(sessionStore = sessionStore)
+                    UtepNavHost(sessionStore = sessionStore, sessionManager = sessionManager)
                 }
             }
         }

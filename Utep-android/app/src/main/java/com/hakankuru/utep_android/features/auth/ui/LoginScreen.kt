@@ -2,19 +2,17 @@ package com.hakankuru.utep_android.features.auth.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,8 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.hakankuru.utep_android.ui.components.SelectField
-import com.hakankuru.utep_android.ui.components.SelectOption
+import com.hakankuru.utep_android.ui.components.BannerTone
+import com.hakankuru.utep_android.ui.components.MessageBanner
+import com.hakankuru.utep_android.ui.components.UtepScreen
+import com.hakankuru.utep_android.ui.theme.Spacing
 
 @Composable
 fun LoginScreen(
@@ -33,30 +33,17 @@ fun LoginScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    UtepScreen(
+        title = "Tekrar hoş geldiniz",
+        subtitle = "E-posta ve şifrenizle giriş yapın",
     ) {
-        Text("Giriş yap", style = MaterialTheme.typography.headlineMedium)
-
-        SelectField(
-            label = "Üniversite",
-            options = state.universities.map { SelectOption(it.id, it.name) },
-            selectedId = state.universityId,
-            onSelected = viewModel::onUniversityChanged,
-            enabled = state.universities.isNotEmpty(),
-        )
-
         OutlinedTextField(
-            value = state.studentNumber,
-            onValueChange = viewModel::onStudentNumberChanged,
-            label = { Text("Öğrenci numarası") },
+            value = state.email,
+            onValueChange = viewModel::onEmailChanged,
+            label = { Text("E-posta") },
             singleLine = true,
             enabled = !state.isLoading,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -71,34 +58,30 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        state.errorMessage?.let { message ->
-            Text(message, color = MaterialTheme.colorScheme.error)
+        TextButton(onClick = onForgotPasswordClick, enabled = !state.isLoading) {
+            Text("Şifremi unuttum")
         }
+
+        state.errorMessage?.let { MessageBanner(it, BannerTone.ERROR) }
+
+        Spacer(Modifier.height(Spacing.sm))
 
         Button(
             onClick = viewModel::submit,
             enabled = state.canSubmit,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             if (state.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.padding(2.dp), strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
             } else {
                 Text("Giriş yap")
             }
         }
 
         OutlinedButton(
-            onClick = onForgotPasswordClick,
-            enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Şifremi unuttum")
-        }
-
-        OutlinedButton(
             onClick = onRegisterClick,
             enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text("Hesabın yok mu? Kayıt ol")
         }

@@ -2,10 +2,7 @@ package com.hakankuru.utep_android
 
 import com.hakankuru.utep_android.core.network.createHttpClient
 import com.hakankuru.utep_android.core.network.createRetrofit
-import com.hakankuru.utep_android.core.session.SessionStorage
 import com.hakankuru.utep_android.core.session.SessionStore
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
@@ -17,14 +14,6 @@ import okhttp3.mockwebserver.RecordedRequest
 import retrofit2.Retrofit
 
 internal val testJson = Json { ignoreUnknownKeys = true }
-
-internal class MemorySessionStorage : SessionStorage {
-    private var value: String? = null
-    override suspend fun read(): String? = value
-    override suspend fun write(value: String?) {
-        this.value = value
-    }
-}
 
 // "METHOD /path" anahtarına göre yanıt döner; tanımsız uçlar 404 alır.
 internal class RoutingDispatcher(private val routes: Map<String, MockResponse>) : Dispatcher() {
@@ -38,12 +27,7 @@ internal fun jsonResponse(body: String, code: Int = 200): MockResponse =
 internal fun MockWebServer.retrofit(): Retrofit =
     createRetrofit(url("/").toString(), createHttpClient(), testJson)
 
-internal fun sessionStore(): SessionStore =
-    SessionStore(
-        storage = MemorySessionStorage(),
-        json = testJson,
-        scope = CoroutineScope(Dispatchers.Unconfined),
-    )
+internal fun sessionStore(): SessionStore = SessionStore()
 
 internal const val AUTH_BODY = """
 {

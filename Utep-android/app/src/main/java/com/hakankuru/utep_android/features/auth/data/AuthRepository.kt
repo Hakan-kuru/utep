@@ -1,7 +1,10 @@
 package com.hakankuru.utep_android.features.auth.data
 
-import com.hakankuru.utep_android.core.network.TokenRefresher
-import com.hakankuru.utep_android.core.session.TokenPair
+import com.google.firebase.FirebaseException
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.FirebaseNetworkException
+import com.hakankuru.utep_android.core.auth.FirebaseAuthGateway
+import com.hakankuru.utep_android.features.users.data.UsersApi
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
@@ -10,13 +13,13 @@ sealed class AuthError : Exception() {
     /** 400: validasyon veya bölümün üniversiteye ait olmaması. */
     data class Invalid(val detail: String) : AuthError()
 
-    /** 401: yanlış üniversite / öğrenci numarası / şifre kombinasyonu. */
+    /** Firebase: e-posta/şifre yanlış veya hesap yok. */
     data object InvalidCredentials : AuthError()
 
-    /** 409: e-posta veya öğrenci numarası zaten kayıtlı. */
+    /** E-posta zaten kayıtlı (Firebase) ya da öğrenci numarası/hesap profili çakışıyor (409). */
     data object AlreadyRegistered : AuthError()
 
-    /** 429: auth uçlarında dakikada 20 istek sınırı aşıldı. */
+    /** Çok fazla deneme (Firebase veya backend). */
     data object TooManyRequests : AuthError()
 
     data object Network : AuthError()
@@ -24,55 +27,73 @@ sealed class AuthError : Exception() {
     data class Unknown(val code: Int?) : AuthError()
 }
 
-class AuthRepository @Inject constructor(private val api: AuthApi) {
+// Giriş, kayıt ve hesap işlemleri. Kimlik işlemleri Firebase'de, profil backend'dedir.
+class AuthRepository @Inject constructor(
+    private val auth: FirebaseAuthGateway,
+    private val users: UsersApi,
+) {
 
-    suspend fun register(request: RegisterRequest): Result<AuthResponse> =
-        call { api.register(request) }
+    suspend fun signIn(email: String, password: String): Result<Unit> =
+        guard { auth.signIn(email, password) }
 
-    suspend fun login(request: LoginRequest): Result<AuthResponse> =
-        call { api.login(request) }
-
-    // Sunucu tarafında refresh token'ı iptal eder. Yerel oturum bundan bağımsız temizlenir.
-    suspend fun logout(refreshToken: String): Result<Unit> =
-        try {
-            val response = api.logout(RefreshRequest(refreshToken))
-            if (response.isSuccessful) Result.success(Unit)
-            else Result.failure(AuthError.Unknown(response.code()))
+    // Firebase hesabı açılır, sonra profil oluşturulur. Profil başarısızsa Firebase hesabı silinir;
+    // böylece profili olmayan yarım bir hesap kalmaz.
+    suspend fun register(email: String, password: String, profile: CreateProfileRequest): Result<UserDto> {
+        guard { auth.signUp(email, password) }.onFailure { return Result.failure(it) }
+        return try {
+            Result.success(users.createProfile(profile))
+        } catch (e: HttpException) {
+            rollback()
+            Result.failure(e.code().toProfileError())
         } catch (e: IOException) {
+            rollback()
             Result.failure(AuthError.Network)
         }
+    }
 
-    private suspend fun call(block: suspend () -> AuthResponse): Result<AuthResponse> =
+    suspend fun sendPasswordReset(email: String): Result<Unit> =
+        guard { auth.sendPasswordReset(email) }
+
+    suspend fun sendVerificationEmail(): Result<Unit> =
+        guard { auth.sendVerificationEmail() }
+
+    // Firebase'de doğrulama durumunu yeniler; doğrulandıysa true döner.
+    suspend fun refreshVerification(): Result<Boolean> =
+        guard {
+            auth.reload()
+            auth.isEmailVerified
+        }
+
+    private suspend fun rollback() {
+        runCatching { auth.deleteAccount() }
+    }
+
+    private suspend fun <T> guard(block: suspend () -> T): Result<T> =
         try {
             Result.success(block())
-        } catch (e: HttpException) {
+        } catch (e: FirebaseAuthException) {
             Result.failure(e.toAuthError())
+        } catch (e: FirebaseNetworkException) {
+            Result.failure(AuthError.Network)
+        } catch (e: FirebaseException) {
+            Result.failure(AuthError.Unknown(null))
         } catch (e: IOException) {
             Result.failure(AuthError.Network)
         }
 
-    private fun HttpException.toAuthError(): AuthError = when (code()) {
-        400 -> AuthError.Invalid(
-            "Bilgiler geçersiz. Bölümün seçilen üniversiteye ait olduğundan emin olun."
-        )
-        401 -> AuthError.InvalidCredentials
-        409 -> AuthError.AlreadyRegistered
-        429 -> AuthError.TooManyRequests
-        else -> AuthError.Unknown(code())
+    private fun FirebaseAuthException.toAuthError(): AuthError = when (errorCode) {
+        "ERROR_INVALID_CREDENTIAL", "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND", "ERROR_INVALID_EMAIL" ->
+            AuthError.InvalidCredentials
+        "ERROR_EMAIL_ALREADY_IN_USE" -> AuthError.AlreadyRegistered
+        "ERROR_WEAK_PASSWORD" -> AuthError.Invalid("Şifre en az 8 karakter, bir harf ve bir rakam içermeli")
+        "ERROR_TOO_MANY_REQUESTS" -> AuthError.TooManyRequests
+        "ERROR_NETWORK_REQUEST_FAILED" -> AuthError.Network
+        else -> AuthError.Unknown(null)
     }
-}
 
-// TokenAuthenticator için yenileme: /auth/refresh çağrısını senkron yapar.
-class AuthTokenRefresher @Inject constructor(private val api: AuthApi) : TokenRefresher {
-
-    override fun refresh(refreshToken: String): TokenPair? {
-        val response = api.refresh(RefreshRequest(refreshToken)).execute()
-        if (response.isSuccessful) {
-            val body = response.body() ?: throw IOException("Boş yenileme yanıtı")
-            return TokenPair(accessToken = body.accessToken, refreshToken = body.refreshToken)
-        }
-        // 401: refresh token geçersiz veya yeniden kullanıldı (sunucu tüm oturumları iptal etmiş olur).
-        if (response.code() == 401) return null
-        throw IOException("Oturum yenilenemedi (HTTP ${response.code()})")
+    private fun Int.toProfileError(): AuthError = when (this) {
+        400 -> AuthError.Invalid("Bilgiler geçersiz. Bölümün seçilen üniversiteye ait olduğundan emin olun.")
+        409 -> AuthError.AlreadyRegistered
+        else -> AuthError.Unknown(this)
     }
 }

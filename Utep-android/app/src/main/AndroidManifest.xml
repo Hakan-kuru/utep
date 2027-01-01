@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- QR okutmak için; izin çalışma zamanında, tarama düğmesine basıldığında istenir. -->
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:name=".UtepApp"

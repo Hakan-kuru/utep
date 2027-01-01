@@ -3,7 +3,7 @@ package com.hakankuru.utep_android.features.auth.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hakankuru.utep_android.features.auth.data.AuthError
-import com.hakankuru.utep_android.features.auth.data.PasswordResetRepository
+import com.hakankuru.utep_android.features.auth.data.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,22 +16,19 @@ data class ForgotPasswordUiState(
     val email: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    // Gönderim başarılı: kod ekranına geçilir. Sunucu hesabın varlığını söylemez.
-    val sentTo: String? = null,
+    // Firebase bağlantıyı yalnızca kayıtlı adrese gönderir; yanıt her durumda aynıdır.
+    val sent: Boolean = false,
 )
 
 @HiltViewModel
 class ForgotPasswordViewModel @Inject constructor(
-    private val repository: PasswordResetRepository,
+    private val repository: AuthRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ForgotPasswordUiState())
     val state: StateFlow<ForgotPasswordUiState> = _state.asStateFlow()
 
     fun onEmailChanged(value: String) = _state.update { it.copy(email = value, errorMessage = null) }
-
-    // Yönlendirme bir kez yapılır; geri dönüldüğünde aynı gönderim yeniden yönlendirmesin.
-    fun consumeSent() = _state.update { it.copy(sentTo = null) }
 
     fun submit() {
         val email = _state.value.email.trim()
@@ -42,8 +39,8 @@ class ForgotPasswordViewModel @Inject constructor(
 
         _state.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            repository.forgot(email)
-                .onSuccess { _state.update { it.copy(isLoading = false, sentTo = email) } }
+            repository.sendPasswordReset(email)
+                .onSuccess { _state.update { it.copy(isLoading = false, sent = true) } }
                 .onFailure { error ->
                     _state.update { it.copy(isLoading = false, errorMessage = error.toMessage()) }
                 }
