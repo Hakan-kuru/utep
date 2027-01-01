@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiZodBody } from '../common/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { CreatePresidencyTransferDto } from './presidency.schemas';
@@ -19,7 +19,7 @@ import { PresidencyService } from './presidency.service';
 
 @ApiTags('presidency')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(FirebaseAuthGuard)
 @Controller()
 export class PresidencyController {
   constructor(private readonly presidency: PresidencyService) {}

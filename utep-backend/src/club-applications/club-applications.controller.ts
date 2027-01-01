@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiZodBody } from '../common/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { ClubApplicationsService } from './club-applications.service';
@@ -9,7 +9,7 @@ import { CreateClubApplicationDto } from './club-applications.schemas';
 
 @ApiTags('club-applications')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(FirebaseAuthGuard)
 @Controller()
 export class ClubApplicationsController {
   constructor(private readonly applications: ClubApplicationsService) {}

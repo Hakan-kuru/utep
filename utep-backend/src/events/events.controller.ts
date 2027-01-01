@@ -14,10 +14,10 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiZodBody, ApiZodQuery } from '../common/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
-import { OptionalJwtGuard } from '../common/optional-jwt.guard';
+import { OptionalFirebaseGuard } from '../common/optional-firebase.guard';
 import { EventsService } from './events.service';
 import {
   CreateEventDto,
@@ -33,7 +33,7 @@ export class EventsController {
   @Post('clubs/:clubId/events')
   @ApiZodBody(CreateEventDto)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   create(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -44,13 +44,13 @@ export class EventsController {
 
   @Get('events')
   @ApiZodQuery(ListEventsQueryDto)
-  @UseGuards(OptionalJwtGuard)
+  @UseGuards(OptionalFirebaseGuard)
   list(@Query() query: ListEventsQueryDto, @CurrentUser() user: AuthUser | null) {
     return this.events.list(query, user);
   }
 
   @Get('events/:eventId')
-  @UseGuards(OptionalJwtGuard)
+  @UseGuards(OptionalFirebaseGuard)
   findOne(
     @Param('eventId', ParseUUIDPipe) eventId: string,
     @CurrentUser() user: AuthUser | null,
@@ -61,7 +61,7 @@ export class EventsController {
   @Patch('events/:eventId')
   @ApiZodBody(UpdateEventDto)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   update(
     @CurrentUser() user: AuthUser,
     @Param('eventId', ParseUUIDPipe) eventId: string,
@@ -73,7 +73,7 @@ export class EventsController {
   @Post('events/:eventId/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   cancel(
     @CurrentUser() user: AuthUser,
     @Param('eventId', ParseUUIDPipe) eventId: string,
@@ -84,7 +84,7 @@ export class EventsController {
   @Delete('events/:eventId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   async remove(
     @CurrentUser() user: AuthUser,
     @Param('eventId', ParseUUIDPipe) eventId: string,

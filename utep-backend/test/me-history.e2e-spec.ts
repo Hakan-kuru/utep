@@ -3,6 +3,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { FirebaseAdminService } from '../src/firebase/firebase-admin.service';
+import { fakeFirebase } from './firebase-fake';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { ApplicationStatus, AttendanceStatus, EventStatus, EventType } from '../generated/prisma/client';
 import { cleanup, createUser, DAY, HOUR, loginAs, seedClub, Seed, seedUniversity, TestUser } from './helpers';
@@ -21,7 +23,9 @@ describe('Student history (e2e)', () => {
   let eventId: string;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(FirebaseAdminService)
+      .useValue(fakeFirebase).compile();
     app = moduleRef.createNestApplication();
     await app.init();
     prisma = app.get(PrismaService);

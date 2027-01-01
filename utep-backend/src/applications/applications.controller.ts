@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiZodBody, ApiZodQuery } from '../common/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { ApplicationsService } from './applications.service';
@@ -19,7 +19,7 @@ import { RejectApplicationDto } from './applications.schemas';
 
 @ApiTags('applications')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(FirebaseAuthGuard)
 @Controller()
 export class ApplicationsController {
   constructor(private readonly applications: ApplicationsService) {}

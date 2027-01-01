@@ -1,10 +1,12 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { FirebaseAdminService } from '../src/firebase/firebase-admin.service';
+import { fakeFirebase } from './firebase-fake';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { fakeToken } from './firebase-fake';
 
 describe('Admin & Universities (e2e)', () => {
   let app: INestApplication<App>;
@@ -22,9 +24,9 @@ describe('Admin & Universities (e2e)', () => {
   let createdFacultyId: string;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(FirebaseAdminService)
+      .useValue(fakeFirebase).compile();
     app = moduleRef.createNestApplication();
     await app.init();
     prisma = app.get(PrismaService);
@@ -42,14 +44,13 @@ describe('Admin & Universities (e2e)', () => {
     });
     seedDepartmentId = department.id;
 
-    const passwordHash = await bcrypt.hash(password, 4);
     await prisma.user.create({
       data: {
         email: adminEmail,
-        passwordHash,
         firstName: 'Admin',
         lastName: 'Test',
         studentNumber: `${tag}-a`,
+        firebaseUid: `${tag}-a-uid`,
         universityId: seedUniversityId,
         departmentId: seedDepartmentId,
         systemRole: 'ADMIN',
@@ -58,26 +59,18 @@ describe('Admin & Universities (e2e)', () => {
     await prisma.user.create({
       data: {
         email: userEmail,
-        passwordHash,
         firstName: 'User',
         lastName: 'Test',
         studentNumber: `${tag}-u`,
+        firebaseUid: `${tag}-u-uid`,
         universityId: seedUniversityId,
         departmentId: seedDepartmentId,
       },
     });
 
-    const adminLogin = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ universityId: seedUniversityId, studentNumber: `${tag}-a`, password })
-      .expect(200);
-    adminToken = adminLogin.body.accessToken;
+    adminToken = fakeToken(`${tag}-a-uid`, adminEmail);
 
-    const userLogin = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ universityId: seedUniversityId, studentNumber: `${tag}-u`, password })
-      .expect(200);
-    userToken = userLogin.body.accessToken;
+    userToken = fakeToken(`${tag}-u-uid`, userEmail);
   });
 
   afterAll(async () => {

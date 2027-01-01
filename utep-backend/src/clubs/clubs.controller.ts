@@ -14,10 +14,10 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ApiZodBody, ApiZodQuery } from '../common/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../auth/decorators/current-user.decorator';
-import { OptionalJwtGuard } from '../common/optional-jwt.guard';
+import { OptionalFirebaseGuard } from '../common/optional-firebase.guard';
 import { ClubsService } from './clubs.service';
 import { AddMemberDto, MemberCandidatesQueryDto, UpdateClubDto } from './clubs.schemas';
 
@@ -32,7 +32,7 @@ export class ClubsController {
   }
 
   @Get('clubs/:clubId')
-  @UseGuards(OptionalJwtGuard)
+  @UseGuards(OptionalFirebaseGuard)
   findOne(
     @Param('clubId', ParseUUIDPipe) clubId: string,
     @CurrentUser() user: AuthUser | null,
@@ -42,7 +42,7 @@ export class ClubsController {
 
   @Patch('clubs/:clubId')
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   @ApiZodBody(UpdateClubDto)
   updateInfo(
     @CurrentUser() user: AuthUser,
@@ -54,14 +54,14 @@ export class ClubsController {
 
   @Get('me/managed-clubs')
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   managedClubs(@CurrentUser() user: AuthUser) {
     return this.clubs.managedClubs(user.id);
   }
 
   @Get('me/follows')
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   follows(@CurrentUser() user: AuthUser) {
     return this.clubs.followedClubs(user.id);
   }
@@ -69,7 +69,7 @@ export class ClubsController {
   @Post('clubs/:clubId/follow')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   async follow(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -80,7 +80,7 @@ export class ClubsController {
   @Delete('clubs/:clubId/follow')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   async unfollow(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -91,7 +91,7 @@ export class ClubsController {
   @Post('clubs/:clubId/members')
   @ApiZodBody(AddMemberDto)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   addMember(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -102,7 +102,7 @@ export class ClubsController {
 
   @Get('clubs/:clubId/members')
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   listMembers(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -113,7 +113,7 @@ export class ClubsController {
   @Get('clubs/:clubId/member-candidates')
   @ApiZodQuery(MemberCandidatesQueryDto)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   findMemberCandidates(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -125,7 +125,7 @@ export class ClubsController {
   @Delete('clubs/:clubId/membership')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   leave(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
@@ -136,7 +136,7 @@ export class ClubsController {
   @Delete('clubs/:clubId/members/:userId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(FirebaseAuthGuard)
   async removeMember(
     @CurrentUser() user: AuthUser,
     @Param('clubId', ParseUUIDPipe) clubId: string,
